@@ -132,7 +132,7 @@
                             </div>
                             <div class="field" v-if="!getRoute(routeReference).isLRT">
                                 <label for="direction">{{ $t('settings.sections.data.direction.name') }}</label>
-                                <select id="direction" v-model="SETTINGS.direction">
+                                <select id="direction" v-model="directionReference">
                                     <option value="UP">{{ $t('settings.sections.data.direction.to', { dir: `${getRoute(routeReference).directionInfo[0].split(";").map(e => $t(`data.stations.${e}`)).join("/")}` }) }}</option>
                                     <option value="DOWN">{{ $t('settings.sections.data.direction.to', { dir: `${getRoute(routeReference).directionInfo[1].split(";").map(e => $t(`data.stations.${e}`)).join("/")}` }) }}</option>
                                     <option value="BOTH">{{ $t('settings.sections.data.direction.both') }}</option>
@@ -165,8 +165,8 @@
                             <div class="color-picker-row">
                                 <label for="route-color">{{ $t('settings.sections.data.custom.route_color') }}</label>
                                 <div class="color-picker-control">
-                                    <input type="color" id="route-color" v-model="API.customRoute.color">
-                                    <span class="color-hex">{{ API.customRoute.color }}</span>
+                                    <input type="color" id="route-color" v-model="customRouteColorReference">
+                                    <span class="color-hex">{{ customRouteColorReference }}</span>
                                 </div>
                             </div>
                         </div>
@@ -192,12 +192,12 @@
                         </div>
                         <div class="toggle-list">
                             <div class="toggle-row">
-                                <span class="toggle-label-text" @click="SETTINGS.showPlatform = !SETTINGS.showPlatform">{{ $t('settings.sections.display.platform_number') }}</span>
-                                <liquid-toggle id="show-platform" v-model="SETTINGS.showPlatform" :aria-label="$t('settings.sections.display.platform_number')"></liquid-toggle>
+                                <span class="toggle-label-text" @click="showPlatformReference = !showPlatformReference">{{ $t('settings.sections.display.platform_number') }}</span>
+                                <liquid-toggle id="show-platform" v-model="showPlatformReference" :aria-label="$t('settings.sections.display.platform_number')"></liquid-toggle>
                             </div>
                             <div class="toggle-row">
-                                <span class="toggle-label-text" @click="SETTINGS.rtHeader = !SETTINGS.rtHeader">{{ $t('settings.sections.display.line') }}</span>
-                                <liquid-toggle id="route-header" v-model="SETTINGS.rtHeader" :aria-label="$t('settings.sections.display.line')"></liquid-toggle>
+                                <span class="toggle-label-text" @click="rtHeaderReference = !rtHeaderReference">{{ $t('settings.sections.display.line') }}</span>
+                                <liquid-toggle id="route-header" v-model="rtHeaderReference" :aria-label="$t('settings.sections.display.line')"></liquid-toggle>
                             </div>
                         </div>
                     </fieldset>

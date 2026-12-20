@@ -25,6 +25,10 @@ const app = createApp({
         const routeReference = ref(SETTINGS.route);
         const stationReference = ref(SETTINGS.station);
         const dataSourceReference = ref(SETTINGS.dataSource);
+        const directionReference = ref(SETTINGS.direction);
+        const showPlatformReference = ref(SETTINGS.showPlatform);
+        const rtHeaderReference = ref(SETTINGS.rtHeader);
+        const customRouteColorReference = ref(API.customRoute.color);
         const firstTrainCutoffReference = ref(SETTINGS.firstTrainCutoff);
         const isFullscreen = ref(document.fullscreenElement != null);
         const { locale, t } = VueI18n.useI18n();
@@ -38,7 +42,7 @@ const app = createApp({
 
         const activeAccentColor = computed(() => {
             if (dataSourceReference.value === 'OFFLINE') {
-                return API.customRoute?.color || '#002b54';
+                return customRouteColorReference.value || '#002b54';
             }
             return activeRoute.value?.color || '#002b54';
         });
@@ -70,17 +74,17 @@ const app = createApp({
             if (!dirInfo) return stationName;
 
             let dirLabel = '';
-            if (SETTINGS.direction === 'UP') {
+            if (directionReference.value === 'UP') {
                 dirLabel = t('settings.sections.data.direction.to', {
                     dir: dirInfo[0].split(';').map(e => t(`data.stations.${e}`)).join('/')
                 });
-            } else if (SETTINGS.direction === 'DOWN') {
+            } else if (directionReference.value === 'DOWN') {
                 dirLabel = t('settings.sections.data.direction.to', {
                     dir: dirInfo[1].split(';').map(e => t(`data.stations.${e}`)).join('/')
                 });
-            } else if (SETTINGS.direction === 'BOTH') {
+            } else if (directionReference.value === 'BOTH') {
                 dirLabel = t('settings.sections.data.direction.both');
-            } else if (SETTINGS.direction === 'BOTH_SPLIT') {
+            } else if (directionReference.value === 'BOTH_SPLIT') {
                 dirLabel = t('settings.sections.data.direction.both_split');
             }
             return dirLabel ? `${stationName} · ${dirLabel}` : stationName;
@@ -95,12 +99,16 @@ const app = createApp({
             const newlySelectedStation = getStation(stationReference.value);
 
             // Prevent direction from defaulting to the same station we're in
-            if (route.directionInfo[0] == newlySelectedStation.initials && SETTINGS.direction == 'UP') SETTINGS.direction = "DOWN";
-            if (route.directionInfo[1] == newlySelectedStation.initials && SETTINGS.direction == 'DOWN') SETTINGS.direction = "UP";
+            if (route.directionInfo[0] == newlySelectedStation.initials && directionReference.value == 'UP') directionReference.value = "DOWN";
+            if (route.directionInfo[1] == newlySelectedStation.initials && directionReference.value == 'DOWN') directionReference.value = "UP";
         });
 
         watchEffect(() => SETTINGS.station = toRaw(stationReference.value));
         watchEffect(() => SETTINGS.dataSource = toRaw(dataSourceReference.value));
+        watchEffect(() => SETTINGS.direction = toRaw(directionReference.value));
+        watchEffect(() => SETTINGS.showPlatform = toRaw(showPlatformReference.value));
+        watchEffect(() => SETTINGS.rtHeader = toRaw(rtHeaderReference.value));
+        watchEffect(() => API.customRoute.color = toRaw(customRouteColorReference.value));
         watchEffect(() => SETTINGS.firstTrainCutoff = toRaw(firstTrainCutoffReference.value));
 
         function handleFullscreenChange() {
@@ -139,6 +147,10 @@ const app = createApp({
             RouteList,
             routeReference,
             stationReference,
+            directionReference,
+            showPlatformReference,
+            rtHeaderReference,
+            customRouteColorReference,
             firstTrainCutoffReference,
             API,
             dataSourceReference,
