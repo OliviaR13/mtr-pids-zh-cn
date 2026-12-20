@@ -7,7 +7,7 @@ const LANG = {
         languages: 'Languages:',
         language: {
             en: "English",
-            zh: "繁體中文"
+            zh: "简体中文"
         },
         disclaimer: "This webpage is not affiliated with the MTR Corporation Limited (MTRCL).",
         oss: "View git repository/source code",

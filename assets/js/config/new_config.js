@@ -4,8 +4,10 @@ import SETTINGS from '../static/settings.js';
 import { RouteList, DisplayMode, promotionData, getRoute, getStation } from '../static/data.js';
 import API from '../eta_controller.js';
 import { save } from '../local_storage.js';
+import LiquidToggle from './liquid_toggle.js';
+import GlassTabs from './glass_tabs.js';
 
-const { createApp, ref, watchEffect, watch, toRaw } = Vue;
+const { createApp, ref, computed, watchEffect, watch, toRaw, onMounted, onUnmounted } = Vue;
 
 const i18n = VueI18n.createI18n({
     legacy: false,
@@ -23,9 +25,70 @@ const app = createApp({
         const routeReference = ref(SETTINGS.route);
         const stationReference = ref(SETTINGS.station);
         const dataSourceReference = ref(SETTINGS.dataSource);
+        const directionReference = ref(SETTINGS.direction);
+        const showPlatformReference = ref(SETTINGS.showPlatform);
+        const rtHeaderReference = ref(SETTINGS.rtHeader);
+        const customRouteColorReference = ref(API.customRoute.color);
         const firstTrainCutoffReference = ref(SETTINGS.firstTrainCutoff);
         const isFullscreen = ref(document.fullscreenElement != null);
-        const { locale } = VueI18n.useI18n();
+        const { locale, t } = VueI18n.useI18n();
+
+        const activeRoute = computed(() => getRoute(routeReference.value));
+
+        const dataSourceOptions = computed(() => [
+            { value: 'ONLINE', label: t('settings.sections.data.source.online') },
+            { value: 'OFFLINE', label: t('settings.sections.data.source.offline') }
+        ]);
+
+        const activeAccentColor = computed(() => {
+            if (dataSourceReference.value === 'OFFLINE') {
+                return customRouteColorReference.value || '#002b54';
+            }
+            return activeRoute.value?.color || '#002b54';
+        });
+
+        const activeBadgeCode = computed(() => {
+            if (dataSourceReference.value === 'OFFLINE') {
+                return 'CUS';
+            }
+            return routeReference.value || 'MTR';
+        });
+
+        const activeRouteLabel = computed(() => {
+            if (dataSourceReference.value === 'OFFLINE') {
+                return t('settings.sections.data.source.offline');
+            }
+            return t(`data.routes.${routeReference.value}`);
+        });
+
+        const activeStationSummary = computed(() => {
+            if (dataSourceReference.value === 'OFFLINE') {
+                const count = API.customArrivalData?.length ?? 0;
+                return `${t('settings.sections.data.custom.name')} (${count})`;
+            }
+            const stationName = t(`data.stations.${stationReference.value}`);
+            if (activeRoute.value?.isLRT) {
+                return stationName;
+            }
+            const dirInfo = activeRoute.value?.directionInfo;
+            if (!dirInfo) return stationName;
+
+            let dirLabel = '';
+            if (directionReference.value === 'UP') {
+                dirLabel = t('settings.sections.data.direction.to', {
+                    dir: dirInfo[0].split(';').map(e => t(`data.stations.${e}`)).join('/')
+                });
+            } else if (directionReference.value === 'DOWN') {
+                dirLabel = t('settings.sections.data.direction.to', {
+                    dir: dirInfo[1].split(';').map(e => t(`data.stations.${e}`)).join('/')
+                });
+            } else if (directionReference.value === 'BOTH') {
+                dirLabel = t('settings.sections.data.direction.both');
+            } else if (directionReference.value === 'BOTH_SPLIT') {
+                dirLabel = t('settings.sections.data.direction.both_split');
+            }
+            return dirLabel ? `${stationName} · ${dirLabel}` : stationName;
+        });
 
         // On route change
         watch(routeReference, (newValue) => {
@@ -36,24 +99,39 @@ const app = createApp({
             const newlySelectedStation = getStation(stationReference.value);
 
             // Prevent direction from defaulting to the same station we're in
-            if(route.directionInfo[0] == newlySelectedStation.initials && SETTINGS.direction == 'UP') SETTINGS.direction = "DOWN";
-            if(route.directionInfo[1] == newlySelectedStation.initials && SETTINGS.direction == 'DOWN') SETTINGS.direction = "UP";
+            if (route.directionInfo[0] == newlySelectedStation.initials && directionReference.value == 'UP') directionReference.value = "DOWN";
+            if (route.directionInfo[1] == newlySelectedStation.initials && directionReference.value == 'DOWN') directionReference.value = "UP";
         });
 
         watchEffect(() => SETTINGS.station = toRaw(stationReference.value));
         watchEffect(() => SETTINGS.dataSource = toRaw(dataSourceReference.value));
+        watchEffect(() => SETTINGS.direction = toRaw(directionReference.value));
+        watchEffect(() => SETTINGS.showPlatform = toRaw(showPlatformReference.value));
+        watchEffect(() => SETTINGS.rtHeader = toRaw(rtHeaderReference.value));
+        watchEffect(() => API.customRoute.color = toRaw(customRouteColorReference.value));
         watchEffect(() => SETTINGS.firstTrainCutoff = toRaw(firstTrainCutoffReference.value));
-        
+
+        function handleFullscreenChange() {
+            isFullscreen.value = document.fullscreenElement != null;
+        }
+
+        onMounted(() => {
+            document.addEventListener('fullscreenchange', handleFullscreenChange);
+        });
+
+        onUnmounted(() => {
+            document.removeEventListener('fullscreenchange', handleFullscreenChange);
+        });
+
         function toggleFullscreen(e) {
             e.preventDefault();
-            if (isFullscreen.value) {
-                document.exitFullscreen();
+            if (document.fullscreenElement != null) {
+                document.exitFullscreen().catch(() => {});
             } else {
-                document.documentElement.requestFullscreen();
+                document.documentElement.requestFullscreen().catch(() => {});
             }
-            isFullscreen.value = !isFullscreen.value;
         }
-        
+
         function close(e) {
             e.preventDefault();
             document.querySelector("#overlay").classList.add('hidden');
@@ -69,9 +147,18 @@ const app = createApp({
             RouteList,
             routeReference,
             stationReference,
+            directionReference,
+            showPlatformReference,
+            rtHeaderReference,
+            customRouteColorReference,
             firstTrainCutoffReference,
             API,
             dataSourceReference,
+            dataSourceOptions,
+            activeAccentColor,
+            activeBadgeCode,
+            activeRouteLabel,
+            activeStationSummary,
             getRoute,
             toggleFullscreen,
             close,
@@ -83,5 +170,7 @@ const app = createApp({
     }
 });
 
+app.component('liquid-toggle', LiquidToggle);
+app.component('glass-tabs', GlassTabs);
 app.use(i18n);
 app.mount('#overlay');
