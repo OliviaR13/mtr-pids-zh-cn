@@ -13,10 +13,71 @@ const LANG = {
         enquiries: "如有任何疑問/意見/問題回報，歡迎電郵 hksimulationstudio{'@'}gmail.com",
         oss: "查看原始碼"
     },
+    // Modified by OliviaR13: settings strings translated into Simplified Chinese.
     settings: {
-        title: "設定",
+        title: "设置",
         sections: {
             data: {
+                title: "班次数据",
+                source: {
+                    name: "数据来源",
+                    online: "实时（港铁开放数据）",
+                    offline: "自定义班次"
+                },
+                route: "线路",
+                station: "车站",
+                direction: {
+                    name: "方向",
+                    to: "往 {dir} 方向",
+                    both: "双向",
+                    both_split: "双向（分屏显示）"
+                },
+                custom: {
+                    name: "自定义班次数据",
+                    tips_1: "请使用竖线符号 ({'|'}) 分隔不同语言。",
+                    tips_2: "例如：屯门{'|'}Tuen Mun",
+                    destination: "目的地",
+                    platform: "月台",
+                    eta: "到达时间",
+                    route_color: "线路颜色"
+                }
+            },
+            display: {
+                title: "显示设置",
+                adhoc: {
+                    name: "特别信息",
+                    NONE: "无",
+                    STANDBACK_TRAIN: "请勿靠近车门",
+                    STANDBACK_PSD: "请勿靠近月台门",
+                    STANDBACK_APG: "请勿靠近闸门",
+                    HUH_TML: "旧红磡站屯马线换乘显示",
+                    WELCOME_MTR: "欢迎乘搭港铁",
+                    EMERGENCY: "严重事故"
+                },
+                mode: {
+                    name: "显示模式",
+                    NORMAL: "正常",
+                    AD: "仅显示推广信息",
+                    ADNT1: "推广信息 + 下一班车",
+                    NT4: "后续四班车",
+                    NT4_CT: "后续四班车（24 小时显示）"
+                },
+                first_train_cutoff: {
+                    name: "首班车开始显示时间（分钟）",
+                },
+                platform_number: "显示月台编号",
+                line: "在顶部显示线路名称"
+            },
+            generic: {
+                fullscreen: {
+                    entered: "退出全屏模式",
+                    exited: "进入全屏模式"
+                },
+                start: "开始模拟！"
+            }
+        }
+    },
+    data: {
                 title: "班次資料",
                 source: {
                     name: "資料來源",
