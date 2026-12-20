@@ -1188,3 +1188,102 @@
         transition: none;
     }
 }
+
+/* Fullscreen adaptive + 4-way scroll/bounce lock (desktop & iOS WebClip) */
+html,
+body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-overflow-scrolling: auto;
+}
+
+#overlay {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+}
+
+#overlay .settings-scroll,
+#overlay .intro {
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}
+
+@media only screen and (max-width: 860px) {
+    #overlay {
+        flex-direction: column;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+    }
+
+    #overlay .intro {
+        flex: 0 0 auto;
+        padding: 0.9rem 1rem 0.75rem;
+        overflow: hidden;
+        touch-action: none;
+    }
+
+    #overlay .intro-body {
+        margin: 0.65rem 0 0;
+    }
+
+    #overlay .intro h1 {
+        font-size: 1.25rem;
+        margin-bottom: 0.3rem;
+    }
+
+    #overlay .intro-lead {
+        font-size: 0.82rem;
+        line-height: 1.45;
+        margin-bottom: 0;
+    }
+
+    #overlay .intro-tips,
+    #overlay .intro-preview-frame,
+    #overlay .intro-footer {
+        display: none;
+    }
+
+    #overlay .settings {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #overlay .settings-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        -webkit-overflow-scrolling: touch;
+        padding: 0.95rem 1.1rem 1rem;
+    }
+
+    #overlay .settings-footer {
+        position: static;
+        flex: 0 0 auto;
+        padding: 0.75rem 1.1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    }
+}
