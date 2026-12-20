@@ -1,17 +1,17 @@
 const LANG = {
     intro: {
-        welcome: "歡迎使用港鐵資訊顯示屏模擬器！",
-        description_1: "此網頁為模擬香港鐵路(港鐵) 所見的願景資訊顯示屏。",
-        description_2: "請在右側（手機的話在下方）設定適當的配置，然後點擊 \"開始模擬!\"",
-        description_3: "要返回此選單的話，按一下頂部的藍色標題列即可。",
-        languages: 'Languages:',
+        welcome: "欢迎使用港铁信息显示屏模拟器",
+        description_1: "此网页模拟香港铁路（港铁）车站常见的 Railway Vision 乘客信息显示屏。",
+        description_2: "请在右侧（手机端为下方）完成配置，然后点击「开始模拟！」。",
+        description_3: "如需返回此设置菜单，点击顶部蓝色标题栏即可。",
+        languages: "语言",
         language: {
             en: "English",
             zh: "简体中文"
         },
-        disclaimer: "此網頁與香港鐵路有限公司並無任何關係。",
-        enquiries: "如有任何疑問/意見/問題回報，歡迎電郵 hksimulationstudio{'@'}gmail.com",
-        oss: "查看原始碼"
+        disclaimer: "此网页与香港铁路有限公司无任何关联。",
+        enquiries: "如有疑问、建议或问题反馈，请发送邮件至 hksimulationstudio{'@'}gmail.com",
+        oss: "查看源代码"
     },
     // Modified by OliviaR13: settings strings translated into Simplified Chinese.
     settings: {

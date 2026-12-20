@@ -44,127 +44,170 @@
     <div id="width-check-wrapper">
         <span id="check-content"></span>
     </div>
-    <div id="overlay" class="hidden">
+    <div id="overlay" class="hidden" :style="{ '--accent-route': activeAccentColor }">
         <section class="intro">
-            <div id="lang">
-                <h2>{{ $t('intro.languages') }}</h2>
-                <div id="lang-select">
-                    <button :class="locale == $i18n.locale ? 'selected' : null" v-for="locale in $i18n.availableLocales"
-                        :key="`locale-${locale}`" @click="$i18n.locale = locale">{{ $t(`intro.language.${locale}`)
-                        }}</button>
+            <div class="intro-top">
+                <div class="intro-brand-tag">
+                    <span class="intro-brand-dot" aria-hidden="true"></span>
+                    <span>MTR Railway Vision PIDS</span>
+                </div>
+                <div id="lang">
+                    <h2>{{ $t('intro.languages') }}</h2>
+                    <div id="lang-select" role="group" :aria-label="$t('intro.languages')">
+                        <button type="button" :class="locale == $i18n.locale ? 'selected' : null" v-for="locale in $i18n.availableLocales"
+                            :key="`locale-${locale}`" @click="$i18n.locale = locale">{{ $t(`intro.language.${locale}`)
+                            }}</button>
+                    </div>
                 </div>
             </div>
 
-            <h1>{{ $t('intro.welcome') }}</h1>
-            <p>{{ $t('intro.description_1') }}</p>
-            <p>{{ $t('intro.description_2') }}</p>
-            <p>{{ $t('intro.description_3') }}</p>
-            <img class="pids-preview" alt="A preview of the MTR PIDS in real life" src="./assets/img/preview.png">
-            <a href="https://hktss.github.io"><img height="42" src="./assets/img/hktss_3d.png" alt="HKTSS Homepage"></a>
-            <p>{{ $t('intro.disclaimer') }}</p>
-            <p>{{ $t('intro.enquiries') }}</p>
-            <a href="https://github.com/HKTSS/mtr-pids">{{ $t('intro.oss') }}</a>
-        </section>
-        <section class="settings">
-            <h1>{{ $t('settings.title') }}</h1>
-            <form>
-                <fieldset>
-                    <legend>{{ $t('settings.sections.data.title') }}</legend>
-                    <div>
-                        <label for="source">{{ $t('settings.sections.data.source.name') }}</label>
-                        <select id="source" v-model="dataSourceReference">
-                            <option value="ONLINE">{{ $t('settings.sections.data.source.online') }}</option>
-                            <option value="OFFLINE">{{ $t('settings.sections.data.source.offline') }}</option>
-                        </select>
-                    </div>
+            <div class="intro-body">
+                <h1>{{ $t('intro.welcome') }}</h1>
+                <p class="intro-lead">{{ $t('intro.description_1') }}</p>
+                <div class="intro-tips">
+                    <p>{{ $t('intro.description_2') }}</p>
+                    <p>{{ $t('intro.description_3') }}</p>
+                </div>
+                <figure class="intro-preview-frame">
+                    <img class="pids-preview" alt="A preview of the MTR PIDS in real life" src="./assets/img/preview.png">
+                </figure>
+            </div>
 
-                    <div v-if="dataSourceReference == 'ONLINE'">
-                        <div>
-                            <label for="route">{{ $t('settings.sections.data.route') }}</label>
-                            <select id="route" v-model="routeReference">
-                                <option v-for="route in Object.values(RouteList).filter(e => !e.hidden)" :key="route.initials" :value="route.initials">{{ $t(`data.routes.${route.initials}`) }}
-                                </option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="station">{{ $t('settings.sections.data.station') }}</label>
-                            <select id="station" v-model="stationReference">
-                                <option v-for="stationCode in getRoute(routeReference).stations" :value="stationCode">{{ $t(`data.stations.${stationCode}`) }}</option>
-                            </select>
-                        </div>
-                        <div v-if="!getRoute(routeReference).isLRT">
-                            <label for="direction">{{ $t('settings.sections.data.direction.name') }}</label>
-                            <select id="direction" v-model="SETTINGS.direction">
-                                <option value="UP">{{ $t('settings.sections.data.direction.to', { dir: `${getRoute(routeReference).directionInfo[0].split(";").map(e => $t(`data.stations.${e}`)).join("/")}` }) }}</option>
-                                <option value="DOWN">{{ $t('settings.sections.data.direction.to', { dir: `${getRoute(routeReference).directionInfo[1].split(";").map(e => $t(`data.stations.${e}`)).join("/")}` }) }}</option>
-                                <option value="BOTH">{{ $t('settings.sections.data.direction.both') }}</option>
-                                <option value="BOTH_SPLIT">{{ $t('settings.sections.data.direction.both_split') }}</option>
-                            </select>
-                        </div>
+            <footer class="intro-footer">
+                <div class="intro-footer-brand">
+                    <a href="https://hktss.github.io" target="_blank" rel="noopener noreferrer"><img src="./assets/img/hktss_3d.png" alt="HKTSS Homepage"></a>
+                    <a class="intro-oss-link" href="https://github.com/HKTSS/mtr-pids" target="_blank" rel="noopener noreferrer">{{ $t('intro.oss') }}</a>
+                </div>
+                <div class="intro-meta">
+                    <p>{{ $t('intro.disclaimer') }}</p>
+                    <p>{{ $t('intro.enquiries') }}</p>
+                </div>
+            </footer>
+        </section>
+
+        <section class="settings" aria-label="PIDS Settings">
+            <div class="settings-line-accent" aria-hidden="true"></div>
+            <header class="settings-header">
+                <div class="settings-header-row">
+                    <h1>{{ $t('settings.title') }}</h1>
+                    <span class="settings-mode-caption">{{ dataSourceReference === 'ONLINE' ? $t('settings.sections.data.source.online') : $t('settings.sections.data.source.offline') }}</span>
+                </div>
+                <div class="live-route-strip">
+                    <span class="live-route-badge">{{ activeBadgeCode }}</span>
+                    <div class="live-route-info">
+                        <span class="live-route-title">{{ activeRouteLabel }}</span>
+                        <span class="live-route-subtitle">{{ activeStationSummary }}</span>
                     </div>
-                    <div v-else>
-                        <fieldset>
-                            <legend>{{ $t('settings.sections.data.custom.name') }}</legend>
+                </div>
+            </header>
+
+            <form class="settings-form" @submit="close">
+                <div class="settings-scroll">
+                    <fieldset class="settings-group">
+                        <legend class="settings-group-title">{{ $t('settings.sections.data.title') }}</legend>
+                        <div class="field">
+                            <label>{{ $t('settings.sections.data.source.name') }}</label>
+                            <div class="segmented-control" role="tablist">
+                                <button type="button" class="segmented-btn" :class="{ active: dataSourceReference === 'ONLINE' }" @click="dataSourceReference = 'ONLINE'">
+                                    {{ $t('settings.sections.data.source.online') }}
+                                </button>
+                                <button type="button" class="segmented-btn" :class="{ active: dataSourceReference === 'OFFLINE' }" @click="dataSourceReference = 'OFFLINE'">
+                                    {{ $t('settings.sections.data.source.offline') }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <template v-if="dataSourceReference == 'ONLINE'">
+                            <div class="field-grid-2">
+                                <div class="field">
+                                    <label for="route">{{ $t('settings.sections.data.route') }}</label>
+                                    <select id="route" v-model="routeReference">
+                                        <option v-for="route in Object.values(RouteList).filter(e => !e.hidden)" :key="route.initials" :value="route.initials">{{ $t(`data.routes.${route.initials}`) }}</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="station">{{ $t('settings.sections.data.station') }}</label>
+                                    <select id="station" v-model="stationReference">
+                                        <option v-for="stationCode in getRoute(routeReference).stations" :key="stationCode" :value="stationCode">{{ $t(`data.stations.${stationCode}`) }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field" v-if="!getRoute(routeReference).isLRT">
+                                <label for="direction">{{ $t('settings.sections.data.direction.name') }}</label>
+                                <select id="direction" v-model="SETTINGS.direction">
+                                    <option value="UP">{{ $t('settings.sections.data.direction.to', { dir: `${getRoute(routeReference).directionInfo[0].split(";").map(e => $t(`data.stations.${e}`)).join("/")}` }) }}</option>
+                                    <option value="DOWN">{{ $t('settings.sections.data.direction.to', { dir: `${getRoute(routeReference).directionInfo[1].split(";").map(e => $t(`data.stations.${e}`)).join("/")}` }) }}</option>
+                                    <option value="BOTH">{{ $t('settings.sections.data.direction.both') }}</option>
+                                    <option value="BOTH_SPLIT">{{ $t('settings.sections.data.direction.both_split') }}</option>
+                                </select>
+                            </div>
+                        </template>
+
+                        <div v-else class="custom-panel">
                             <p class="section-box">
-                                {{ $t('settings.sections.data.custom.tips_1') }}
-                                <br>
+                                {{ $t('settings.sections.data.custom.tips_1') }}<br>
                                 {{ $t('settings.sections.data.custom.tips_2') }}
                             </p>
-                            <table>
-                                <tr>
-                                    <td>{{ $t('settings.sections.data.custom.destination') }}</td>
-                                    <td class="centeredItem">{{ $t('settings.sections.data.custom.platform') }}</td>
-                                    <td class="centeredItem">{{ $t('settings.sections.data.custom.eta') }}</td>
-                                </tr>
-                                <tr v-for="(arrival, idx) in API.customArrivalData">
-                                    <td><input type="text" autocomplete="off" :id="`destination-${idx}`" v-model="arrival.dest"></input></td>
-                                    <td><input type="text" size="1" autocomplete="off" :id="`platform-${idx}`" v-model="arrival.plat"></input></td>
-                                    <td><input type="number" size="2" min="0" :max="idx == 0 ? 19 : 99" autocomplete="off" :id="`ttnt-${idx}`" v-model="arrival.ttnt"></input></td>
-                                </tr>
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{ $t('settings.sections.data.custom.destination') }}</th>
+                                        <th class="centeredItem">{{ $t('settings.sections.data.custom.platform') }}</th>
+                                        <th class="centeredItem">{{ $t('settings.sections.data.custom.eta') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(arrival, idx) in API.customArrivalData" :key="idx">
+                                        <td><input type="text" autocomplete="off" :id="`destination-${idx}`" v-model="arrival.dest"></td>
+                                        <td><input type="text" size="1" autocomplete="off" :id="`platform-${idx}`" v-model="arrival.plat"></td>
+                                        <td><input type="number" size="2" min="0" :max="idx == 0 ? 19 : 99" autocomplete="off" :id="`ttnt-${idx}`" v-model="arrival.ttnt"></td>
+                                    </tr>
+                                </tbody>
                             </table>
-                        </fieldset>
-                        <section>
-                            <label for="route-color">{{ $t('settings.sections.data.custom.route_color') }}</label>
-                            <input type="color" maxlength="6" size="6" id="route-color"
-                                v-model="API.customRoute.color"></input>
-                        </section>
-                    </div>
-                </fieldset>
-                <fieldset>
-                    <legend>{{ $t('settings.sections.display.title') }}</legend>
-                    <section>
-                        <label for="adhoc">{{ $t('settings.sections.display.adhoc.name') }}</label>
-                        <select id="adhoc" v-model="SETTINGS.adhoc">
-                            <option v-for="adhoc in promotionData.special" :key="adhoc.id" :value="adhoc.id">{{ $t(`settings.sections.display.adhoc.${adhoc.id}`) }}</option>
-                        </select>
-                    </section>
-                    <section>
-                        <label>{{ $t('settings.sections.display.mode.name') }}</label>
-                        <select v-model="SETTINGS.displayMode">
-                            <option v-for="[key, mode] in Object.entries(DisplayMode)" :key="key" :value="mode">{{ $t(`settings.sections.display.mode.${key}`) }}</option>
-                        </select>
-                    </section>
-                    <section>
-                        <label>{{ $t('settings.sections.display.first_train_cutoff.name') }}</label>
-                        <input type="number" min="0" step="1" v-model.number="SETTINGS.firstTrainCutoff"/>
-                    </section>
-                    <section>
-                        <div>
-                            <input id="show-platform" type="checkbox" v-model="SETTINGS.showPlatform"></input>
-                            <label for="show-platform" attr-inline>{{ $t('settings.sections.display.platform_number') }}</label>
+                            <div class="color-picker-row">
+                                <label for="route-color">{{ $t('settings.sections.data.custom.route_color') }}</label>
+                                <div class="color-picker-control">
+                                    <input type="color" id="route-color" v-model="API.customRoute.color">
+                                    <span class="color-hex">{{ API.customRoute.color }}</span>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <input id="route-header" type="checkbox" v-model="SETTINGS.rtHeader"></input>
-                            <label for="route-header" attr-inline>{{ $t('settings.sections.display.line') }}</label>
+                    </fieldset>
+
+                    <fieldset class="settings-group">
+                        <legend class="settings-group-title">{{ $t('settings.sections.display.title') }}</legend>
+                        <div class="field">
+                            <label for="adhoc">{{ $t('settings.sections.display.adhoc.name') }}</label>
+                            <select id="adhoc" v-model="SETTINGS.adhoc">
+                                <option v-for="adhoc in promotionData.special" :key="adhoc.id" :value="adhoc.id">{{ $t(`settings.sections.display.adhoc.${adhoc.id}`) }}</option>
+                            </select>
                         </div>
-                    </section>
-                </fieldset>
-                <div @click="toggleFullscreen">
-                    <button>{{ $t('settings.sections.generic.fullscreen.' + (isFullscreen ? "entered" : "exited") )
-                        }}</button>
+                        <div class="field">
+                            <label for="display-mode">{{ $t('settings.sections.display.mode.name') }}</label>
+                            <select id="display-mode" v-model="SETTINGS.displayMode">
+                                <option v-for="[key, mode] in Object.entries(DisplayMode)" :key="key" :value="mode">{{ $t(`settings.sections.display.mode.${key}`) }}</option>
+                            </select>
+                        </div>
+                        <div class="inline-number-field">
+                            <label for="first-train-cutoff">{{ $t('settings.sections.display.first_train_cutoff.name') }}</label>
+                            <input id="first-train-cutoff" type="number" min="0" step="1" v-model.number="firstTrainCutoffReference">
+                        </div>
+                        <div class="toggle-list">
+                            <label class="toggle-row" for="show-platform">
+                                <span class="toggle-label-text">{{ $t('settings.sections.display.platform_number') }}</span>
+                                <input id="show-platform" class="toggle-input" type="checkbox" v-model="SETTINGS.showPlatform">
+                            </label>
+                            <label class="toggle-row" for="route-header">
+                                <span class="toggle-label-text">{{ $t('settings.sections.display.line') }}</span>
+                                <input id="route-header" class="toggle-input" type="checkbox" v-model="SETTINGS.rtHeader">
+                            </label>
+                        </div>
+                    </fieldset>
                 </div>
-                <div>
-                    <button @click="close">{{ $t('settings.sections.generic.start') }}</button>
+
+                <div class="settings-footer">
+                    <button type="button" class="btn-secondary" @click="toggleFullscreen">{{ $t('settings.sections.generic.fullscreen.' + (isFullscreen ? "entered" : "exited")) }}</button>
+                    <button type="submit" class="btn-primary">{{ $t('settings.sections.generic.start') }}</button>
                 </div>
             </form>
         </section>
