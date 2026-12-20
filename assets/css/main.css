@@ -19,6 +19,12 @@
     /* Units */
     --px-100: 5.2vw;
     --px-50: 2.6vw;
+    --app-height: 100vh;
+}
+@supports (height: 100dvh) {
+    :root {
+        --app-height: 100dvh;
+    }
 }
 
 main {
@@ -38,7 +44,7 @@ b {
     bottom: 0;
     left: 0;
     right: 0;
-    height: calc(100vh - var(--title-height));
+    height: calc(var(--app-height) - var(--title-height));
 }
 
 #arrivalOverlay {
@@ -52,7 +58,7 @@ b {
 }
 
 #arrivalOverlay tr, #arrivalBackground > div {
-    height: calc(calc(100vh - var(--title-height)) / 4);
+    height: calc(calc(var(--app-height) - var(--title-height)) / 4);
 }
 
 #arrivalOverlay tr td {
@@ -150,12 +156,12 @@ b {
     top: var(--title-height);
     left: 0;
     right: 0;
-    height: calc(100vh - var(--title-height) - ((100vh - var(--title-height)) / 4));
+    height: calc(var(--app-height) - var(--title-height) - ((var(--app-height) - var(--title-height)) / 4));
     background-color: #000000;
 }
 
 #promo.promo-full {
-    height: calc(100vh - var(--title-height));
+    height: calc(var(--app-height) - var(--title-height));
 }
 
 #promo iframe {
@@ -166,7 +172,7 @@ b {
 
 #promo.fullscreen {
     top: 0;
-    height: 100vh;
+    height: var(--app-height);
     overflow: hidden;
 }
 

@@ -1,6 +1,6 @@
 :root {
     --title-weight: 600;
-    --title-height: 13.7vh;
+    --title-height: calc(var(--app-height, 100vh) * 0.137);
     --title-family: 'Myriad Pro', 'Noto Sans', 'Noto Serif HK';
 }
 
