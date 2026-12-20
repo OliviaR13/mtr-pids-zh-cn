@@ -949,3 +949,116 @@
         width: 100%;
     }
 }
+/* ════ liquid (MIT — bencho.dev/licence) ═══════════════════
+   Adapted locally for the MTR PIDS settings drawer.
+   All Bencho design tokens are mapped locally on .liq-sw so
+   nothing leaks out to global styles or the display page:
+     --board      -> var(--panel-bg, #f6f7f9)
+     --card       -> var(--panel-surface, #ffffff)
+     --fill-on    -> var(--mtr-blue, #002b54)
+     --fill-slab  -> var(--panel-surface, #ffffff)
+     --ink        -> var(--panel-ink, #0f172a)
+     --pane-edge  -> var(--panel-border-strong, rgba(15, 23, 42, 0.2))
+     --nod-r      -> 20px (local fallback, unused by toggle)
+   Every one of these is two layers in register: opaque shapes
+   on a layer carrying url(#liq-goo), and anything that needs
+   a crisp edge — text, a hit area — riding above on a layer
+   that carries no filter at all. The goo eats translucency
+   and mangles glyphs, so nothing else can share the layer. */
+
+.liq-sw {
+    --board: var(--panel-bg, #f6f7f9);
+    --card: var(--panel-surface, #ffffff);
+    --fill-on: var(--mtr-blue, #002b54);
+    --fill-slab: var(--panel-surface, #ffffff);
+    --ink: var(--panel-ink, #0f172a);
+    --pane-edge: var(--panel-border-strong, rgba(15, 23, 42, 0.2));
+    --nod-r: 20px;
+
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--liq-track, 54px);
+    height: var(--liq-height, 28px);
+    padding: 0;
+    border: 0;
+    /* ── ALWAYS A PILL ────────────────────────────────────────
+       A switch is a pill: that is the shape the gesture is named
+       after, and squaring it turns a thing you slide into a
+       thing you click. */
+    border-radius: 999px;
+    /* ── OFF IS THE SLAB, NOT A GREY ─────────────────────────
+       The two states are the two ends of the fill's own ramp,
+       and OFF is the light end of it: the track is the slab —
+       white on a light fill, near-black on a dark one — and the
+       dot is a grey mixed toward it. ON is the inversion, ink
+       track and slab dot, which is what it always was. */
+    background: var(--fill-slab, var(--card));
+    box-shadow: 0 0 0 1px var(--pane-edge);
+    cursor: pointer;
+    /* it is a rail you can push along, not only a button */
+    touch-action: none;
+    transition: background 420ms ease, box-shadow 200ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.liq-sw[data-on="true"] {
+    background: var(--fill-on, var(--ink));
+    box-shadow: 0 0 0 1px var(--fill-on, var(--ink));
+}
+
+.liq-sw:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px var(--mtr-blue, #002b54), 0 0 0 4px rgba(0, 43, 84, 0.16);
+}
+
+.liq-sw-blobs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* ── the droplet, and it is the ONLY body ───────────────────
+   `left: 0` is not optional. It is an inline element, so with
+   `left: auto` the static position is wherever the line box put
+   them — and the button they sit in centres its text, which
+   pushed the thumb to the middle of the track.
+
+   OPAQUE on purpose: a goo filter over a translucent fill
+   thresholds the alpha away and the shape disappears. Which
+   is why the grey is a `color-mix` and not an alpha. */
+.liq-thumb {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    /* the size comes from liquid_toggle.js, which also needs it for
+       the travel — one number, so the circle and the distance it
+       crosses cannot disagree */
+    width: var(--liq-thumb, 22px);
+    height: var(--liq-thumb, 22px);
+    margin-top: calc(var(--liq-thumb, 22px) / -2);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--fill-on, var(--ink)) 26%, var(--fill-slab, var(--card)));
+    will-change: transform;
+    /* transform is driven by the JS spring — a CSS transition on the
+       same property would re-interpolate every frame the spring writes. */
+    transition: background 420ms ease;
+}
+
+/* ON inverts the pair: ink track, slab droplet. */
+.liq-sw[data-on="true"] .liq-thumb {
+    background: var(--fill-slab, var(--board));
+}
+
+/* Slight cursor cue on label text next to LiquidToggle */
+.toggle-row .toggle-label-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .liq-thumb,
+    .liq-sw {
+        transition-duration: 160ms;
+    }
+}

@@ -4,6 +4,7 @@ import SETTINGS from '../static/settings.js';
 import { RouteList, DisplayMode, promotionData, getRoute, getStation } from '../static/data.js';
 import API from '../eta_controller.js';
 import { save } from '../local_storage.js';
+import LiquidToggle from './liquid_toggle.js';
 
 const { createApp, ref, computed, watchEffect, watch, toRaw, onMounted, onUnmounted } = Vue;
 
@@ -150,5 +151,6 @@ const app = createApp({
     }
 });
 
+app.component('liquid-toggle', LiquidToggle);
 app.use(i18n);
 app.mount('#overlay');

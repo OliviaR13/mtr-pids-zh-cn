@@ -193,14 +193,14 @@
                             <input id="first-train-cutoff" type="number" min="0" step="1" v-model.number="firstTrainCutoffReference">
                         </div>
                         <div class="toggle-list">
-                            <label class="toggle-row" for="show-platform">
-                                <span class="toggle-label-text">{{ $t('settings.sections.display.platform_number') }}</span>
-                                <input id="show-platform" class="toggle-input" type="checkbox" v-model="SETTINGS.showPlatform">
-                            </label>
-                            <label class="toggle-row" for="route-header">
-                                <span class="toggle-label-text">{{ $t('settings.sections.display.line') }}</span>
-                                <input id="route-header" class="toggle-input" type="checkbox" v-model="SETTINGS.rtHeader">
-                            </label>
+                            <div class="toggle-row">
+                                <span class="toggle-label-text" @click="SETTINGS.showPlatform = !SETTINGS.showPlatform">{{ $t('settings.sections.display.platform_number') }}</span>
+                                <liquid-toggle id="show-platform" v-model="SETTINGS.showPlatform" :aria-label="$t('settings.sections.display.platform_number')"></liquid-toggle>
+                            </div>
+                            <div class="toggle-row">
+                                <span class="toggle-label-text" @click="SETTINGS.rtHeader = !SETTINGS.rtHeader">{{ $t('settings.sections.display.line') }}</span>
+                                <liquid-toggle id="route-header" v-model="SETTINGS.rtHeader" :aria-label="$t('settings.sections.display.line')"></liquid-toggle>
+                            </div>
                         </div>
                     </fieldset>
                 </div>
