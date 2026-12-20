@@ -11,7 +11,7 @@ const { createApp, ref, computed, watchEffect, watch, toRaw, onMounted, onUnmoun
 
 const i18n = VueI18n.createI18n({
     legacy: false,
-    locale: localStorage.getItem("ui_language") ?? 'en',
+    locale: localStorage.getItem("ui_language") ?? 'zh',
     fallbackLocale: 'en',
     messages: {
         en: LANG_EN,
