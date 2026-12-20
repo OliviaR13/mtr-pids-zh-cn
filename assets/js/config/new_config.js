@@ -5,6 +5,7 @@ import { RouteList, DisplayMode, promotionData, getRoute, getStation } from '../
 import API from '../eta_controller.js';
 import { save } from '../local_storage.js';
 import LiquidToggle from './liquid_toggle.js';
+import GlassTabs from './glass_tabs.js';
 
 const { createApp, ref, computed, watchEffect, watch, toRaw, onMounted, onUnmounted } = Vue;
 
@@ -29,6 +30,11 @@ const app = createApp({
         const { locale, t } = VueI18n.useI18n();
 
         const activeRoute = computed(() => getRoute(routeReference.value));
+
+        const dataSourceOptions = computed(() => [
+            { value: 'ONLINE', label: t('settings.sections.data.source.online') },
+            { value: 'OFFLINE', label: t('settings.sections.data.source.offline') }
+        ]);
 
         const activeAccentColor = computed(() => {
             if (dataSourceReference.value === 'OFFLINE') {
@@ -136,6 +142,7 @@ const app = createApp({
             firstTrainCutoffReference,
             API,
             dataSourceReference,
+            dataSourceOptions,
             activeAccentColor,
             activeBadgeCode,
             activeRouteLabel,
@@ -152,5 +159,6 @@ const app = createApp({
 });
 
 app.component('liquid-toggle', LiquidToggle);
+app.component('glass-tabs', GlassTabs);
 app.use(i18n);
 app.mount('#overlay');

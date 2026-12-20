@@ -107,14 +107,12 @@
                         <legend class="settings-group-title">{{ $t('settings.sections.data.title') }}</legend>
                         <div class="field">
                             <label>{{ $t('settings.sections.data.source.name') }}</label>
-                            <div class="segmented-control" role="tablist">
-                                <button type="button" class="segmented-btn" :class="{ active: dataSourceReference === 'ONLINE' }" @click="dataSourceReference = 'ONLINE'">
-                                    {{ $t('settings.sections.data.source.online') }}
-                                </button>
-                                <button type="button" class="segmented-btn" :class="{ active: dataSourceReference === 'OFFLINE' }" @click="dataSourceReference = 'OFFLINE'">
-                                    {{ $t('settings.sections.data.source.offline') }}
-                                </button>
-                            </div>
+                            <glass-tabs
+                                v-model="dataSourceReference"
+                                :options="dataSourceOptions"
+                                :aria-label="$t('settings.sections.data.source.name')"
+                                size="lg"
+                            ></glass-tabs>
                         </div>
 
                         <template v-if="dataSourceReference == 'ONLINE'">
