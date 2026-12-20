@@ -78,66 +78,6 @@ const LANG = {
         }
     },
     data: {
-                title: "班次資料",
-                source: {
-                    name: "資料來源",
-                    online: "實時 (港鐵開放數據)",
-                    offline: "自定班次"
-                },
-                route: "路線",
-                station: "車站",
-                direction: {
-                    name: "方向",
-                    to: "往 {dir} 方向",
-                    both: "雙向",
-                    both_split: "雙向 (分屏顯示)"
-                },
-                custom: {
-                    name: "自定班次數據",
-                    tips_1: "請使用豎線符號 ({'|'}) 來分開不同語言.",
-                    tips_2: "例如: 屯門{'|'}Tuen Mun",
-                    destination: "目的地",
-                    platform: "月台",
-                    eta: "抵達時間",
-                    route_color: "路線顏色"
-                }
-            },
-            display: {
-                title: "顯示設置",
-                adhoc: {
-                    name: "特別信息",
-                    NONE: "無",
-                    STANDBACK_TRAIN: "請勿靠近車門",
-                    STANDBACK_PSD: "請勿靠近幕門",
-                    STANDBACK_APG: "請勿靠近閘門",
-                    HUH_TML: "舊紅磡站屯馬綫轉乘顯示",
-                    WELCOME_MTR: "歡迎乘搭港鐵",
-                    EMERGENCY: "嚴重事故"
-                },
-                mode: {
-                    name: "顯示模式",
-                    NORMAL: "正常",
-                    AD: "只顯示推廣信息",
-                    ADNT1: "推廣信息 + 下一班車",
-                    NT4: "下四班車",
-                    NT4_CT: "下四班車 (24小時顯示)"
-                },
-                first_train_cutoff: {
-                    name: "首班車開始顯示時間(分鐘)",
-                },
-                platform_number: "顯示月台號碼",
-                line: "在頂部顯示路線名稱"
-            },
-            generic: {
-                fullscreen: {
-                    entered: "退出全螢幕模式",
-                    exited: "進入全螢幕模式"
-                },
-                start: "開始模擬!"
-            }
-        }
-    },
-    data: {
         routes: {
             TWL: "荃灣綫",
             KTL: "觀塘綫",
