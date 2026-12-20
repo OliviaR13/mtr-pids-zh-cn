@@ -1291,7 +1291,19 @@ body {
 /* Respect iOS/iPadOS safe areas cleanly on the full-screen PIDS container */
 html,
 body {
-    background: linear-gradient(to bottom, var(--mtr-blue, #002b54) 0%, var(--mtr-blue, #002b54) 22%, var(--aqua, #c8ebfa) 22%, var(--aqua, #c8ebfa) 100%);
+    background: #ffffff;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--mtr-blue, #002b54);
+    z-index: 15;
+    pointer-events: none;
 }
 
 main {
