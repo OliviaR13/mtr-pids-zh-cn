@@ -65,7 +65,8 @@ const LANG = {
                     name: "First Train Display Cutoff (Minutes)",
                 },
                 platform_number: "Display Platform Number",
-                line: "Show line name in header"
+                line: "Show line name in header",
+                departing_transition: "Show Departing at intermediate stations (15s)"
             },
             generic: {
                 fullscreen: {

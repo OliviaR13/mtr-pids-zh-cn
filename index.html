@@ -208,6 +208,10 @@
                                 <span class="toggle-label-text" @click="rtHeaderReference = !rtHeaderReference">{{ $t('settings.sections.display.line') }}</span>
                                 <liquid-toggle id="route-header" v-model="rtHeaderReference" :aria-label="$t('settings.sections.display.line')"></liquid-toggle>
                             </div>
+                            <div class="toggle-row">
+                                <span class="toggle-label-text" @click="showDepartingTransitionReference = !showDepartingTransitionReference">{{ $t('settings.sections.display.departing_transition') }}</span>
+                                <liquid-toggle id="departing-transition" v-model="showDepartingTransitionReference" :aria-label="$t('settings.sections.display.departing_transition')"></liquid-toggle>
+                            </div>
                         </div>
                     </fieldset>
                 </div>
