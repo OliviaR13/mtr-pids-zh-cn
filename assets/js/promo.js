@@ -108,23 +108,25 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
     }
 
     if (nextPromoCycle.isPaxLoad) {
-        let paxArray = [];
         const paxEntry = etaData.find(e => e?.paxLoad?.length > 1);
+        const $frame = $(`.promo-${nextPromoCycle.id}`);
+        const curURL = $frame.attr("src");
         if (paxEntry) {
-            for (let pax of paxEntry.paxLoad) {
-                paxArray.push(pax.availability);
+            const paxArray = paxEntry.paxLoad.map(pax => pax.availability);
+            const firstClassCar = paxEntry.firstClassCar ? paxEntry.firstClassCar : 0;
+            const fullURL = `${nextPromoCycle.framesrc}?data=${paxArray.join(",")}&firstClass=${firstClassCar}`;
+            if (curURL != fullURL) {
+                $frame.attr("src", fullURL);
             }
-            let firstClassCar = paxEntry.firstClassCar ? paxEntry.firstClassCar : 0;
-
-            let curURL = $(`.promo-${nextPromoCycle.id}`).attr("src");
-            let fullURL = `${nextPromoCycle.framesrc}?data=${paxArray.join(",")}&firstClass=${firstClassCar}`;
-            if (curURL == fullURL) return;
-
-            $(`.promo-${nextPromoCycle.id}`).attr("src", fullURL);
-        } else if (SETTINGS.adhoc == "NONE") {
-            cycle();
-            onCycle();
-            needRerender = true;
+        } else {
+            if (curURL != nextPromoCycle.framesrc) {
+                $frame.attr("src", nextPromoCycle.framesrc);
+            }
+            if (SETTINGS.adhoc == "NONE") {
+                cycle();
+                onCycle();
+                needRerender = true;
+            }
         }
     }
 

@@ -29,6 +29,17 @@ async function getETA(api, route, stn, direction) {
     if(etaCache.data != null && canUseCache(requestCombo)) {
         data = etaCache.data;
     } else {
+        let delayStatusPromise = null;
+        if (api.delayStatusUrl) {
+            const delayURL = transformURL(api.delayStatusUrl, route, stn, null);
+            delayStatusPromise = fetch(delayURL, { cache: "no-cache" })
+                .then(r => (r.ok ? r.json() : null))
+                .catch(() => {
+                    console.warn(`Cannot fetch delay status from URL:\n${delayURL}.`);
+                    return null;
+                });
+        }
+
         for(let url of api.urls) {
             let transformedURL = transformURL(url, route, stn, null);
             try {
@@ -50,18 +61,10 @@ async function getETA(api, route, stn, direction) {
             console.error(`Failed to fetch any ETAs from ${api.name}!.`);
             return [];
         } else {
-            if(data.isdelay == null && api.delayStatusUrl) {
-                const delayURL = transformURL(api.delayStatusUrl, route, stn, null);
-                try {
-                    const delayResp = await fetch(delayURL, { cache: "no-cache" });
-                    if (delayResp.ok) {
-                        const delayData = await delayResp.json();
-                        if (typeof delayData?.isdelay === "string") {
-                            data.isdelay = delayData.isdelay;
-                        }
-                    }
-                } catch {
-                    console.warn(`Cannot fetch delay status from URL:\n${delayURL}.`);
+            if(data.isdelay == null && delayStatusPromise) {
+                const delayData = await delayStatusPromise;
+                if (typeof delayData?.isdelay === "string") {
+                    data.isdelay = delayData.isdelay;
                 }
             }
             etaCache.expiry = Date.now() + (10 * 1000);
