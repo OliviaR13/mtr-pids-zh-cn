@@ -40,6 +40,12 @@ function hasCloseMatch(list, target) {
 }
 
 function applyDepartingTransition(entries, feedContext, isFreshFetch) {
+    if (!SETTINGS.showDepartingTransition) {
+        departingHolds.clear();
+        prevHeavyRailEntries = [];
+        lastFeedContext = feedContext;
+        return entries;
+    }
     if (lastFeedContext !== feedContext) {
         lastFeedContext = feedContext;
         prevHeavyRailEntries = [];

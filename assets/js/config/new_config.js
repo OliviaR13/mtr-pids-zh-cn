@@ -28,6 +28,7 @@ const app = createApp({
         const directionReference = ref(SETTINGS.direction);
         const showPlatformReference = ref(SETTINGS.showPlatform);
         const rtHeaderReference = ref(SETTINGS.rtHeader);
+        const showDepartingTransitionReference = ref(SETTINGS.showDepartingTransition);
         const customRouteColorReference = ref(API.customRoute.color);
         const firstTrainCutoffReference = ref(SETTINGS.firstTrainCutoff);
         const isFullscreen = ref(document.fullscreenElement != null);
@@ -108,6 +109,7 @@ const app = createApp({
         watchEffect(() => SETTINGS.direction = toRaw(directionReference.value));
         watchEffect(() => SETTINGS.showPlatform = toRaw(showPlatformReference.value));
         watchEffect(() => SETTINGS.rtHeader = toRaw(rtHeaderReference.value));
+        watchEffect(() => SETTINGS.showDepartingTransition = toRaw(showDepartingTransitionReference.value));
         watchEffect(() => API.customRoute.color = toRaw(customRouteColorReference.value));
         watchEffect(() => SETTINGS.firstTrainCutoff = toRaw(firstTrainCutoffReference.value));
 
@@ -150,6 +152,7 @@ const app = createApp({
             directionReference,
             showPlatformReference,
             rtHeaderReference,
+            showDepartingTransitionReference,
             customRouteColorReference,
             firstTrainCutoffReference,
             API,
