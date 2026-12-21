@@ -71,7 +71,7 @@ function drawUI(etaData) {
             time = getETAmin(entry.ttnt, entry.isDeparture);
 
             if(entry.ttnt == 0) {
-                timetext = "";
+                timetext = entry.isDeparture ? "正在離開|Departing" : "";
             } else if(entry.ttnt == 1) {
                 timetext = entry.isDeparture ? "正在離開|Departing" : "即將抵達|Arriving";
             } else {

@@ -9,17 +9,22 @@ function processLightRailData(data, route, stn, direction) {
     let finalData = [];
     for (const platform of data.platform_list) {
         let currentPlatform = platform.platform_id.toString();
-        let isDeparture = false;
         if (platform.end_service_status == 1) continue;
 
         for (const entry of platform.route_list) {
+            /* Reset per entry so departing status never leaks across trains on the same platform */
+            let isDeparture = entry.arrival_departure === "D";
             /* Replace to only numbers, e.g. 2 min -> 2 */
-            const ttnt = entry.time_en.replace(/[^0-9.]/g, '');
+            const ttnt = (entry.time_en ?? "").replace(/[^0-9.]/g, '');
             let ttntNum = parseInt(ttnt);
             if (isNaN(ttntNum)) {
                 if (entry.time_en == "-") ttntNum = 0;
                 if (entry.time_en == "Arriving" || entry.time_en == "Departing") ttntNum = 1;
-                isDeparture = entry.time_en == "Departing";
+                if (entry.time_en == "Departing" || entry.time_ch == "正在離開") {
+                    isDeparture = true;
+                } else if (entry.time_en == "Arriving") {
+                    isDeparture = false;
+                }
             }
             
             let arrivalEntry = new ArrivalEntry(`${entry.dest_ch}|${entry.dest_en}`, ttntNum, null, RouteList[`LR${entry.route_no}`], currentPlatform, true, isDeparture, null, 0, "");
@@ -94,9 +99,10 @@ function processHeavyRailData(data, route, stn, direction) {
         let ttnt = Math.max(Math.ceil((arrTime - sysTime) / 60000), 0);
         let destName = StationList.get(entry.dest).name;
 
-        if (entry.timeType == "A") {
+        const timeType = typeof entry.timeType === "string" ? entry.timeType.trim().toUpperCase() : "";
+        if (timeType == "A") {
             isDeparture = false;
-        } else if (entry.timeType == "D") {
+        } else if (timeType == "D") {
             isDeparture = true;
         }
 
