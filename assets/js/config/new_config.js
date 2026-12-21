@@ -3,7 +3,8 @@ import LANG_ZH from './lang/zh.js';
 import SETTINGS from '../static/settings.js';
 import { RouteList, DisplayMode, promotionData, getRoute, getStation } from '../static/data.js';
 import API from '../eta_controller.js';
-import { save, sanitizeCutoff } from '../local_storage.js';
+import { save } from '../local_storage.js';
+import { sanitizeCutoff } from '../static/cutoff.js';
 import LiquidToggle from './liquid_toggle.js';
 import GlassTabs from './glass_tabs.js';
 
