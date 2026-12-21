@@ -50,6 +50,20 @@ async function getETA(api, route, stn, direction) {
             console.error(`Failed to fetch any ETAs from ${api.name}!.`);
             return [];
         } else {
+            if(data.isdelay == null && api.delayStatusUrl) {
+                const delayURL = transformURL(api.delayStatusUrl, route, stn, null);
+                try {
+                    const delayResp = await fetch(delayURL, { cache: "no-cache" });
+                    if (delayResp.ok) {
+                        const delayData = await delayResp.json();
+                        if (typeof delayData?.isdelay === "string") {
+                            data.isdelay = delayData.isdelay;
+                        }
+                    }
+                } catch {
+                    console.warn(`Cannot fetch delay status from URL:\n${delayURL}.`);
+                }
+            }
             etaCache.expiry = Date.now() + (10 * 1000);
             etaCache.data = data;
             etaCache.lastRequestCombo = requestCombo;
