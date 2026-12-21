@@ -32,6 +32,22 @@ function processData() {
 
     document.querySelector('.header-zh').textContent = data.zh;
     document.querySelector('.header-en').textContent = data.en;
+    fitToViewport();
 }
+
+/* 文字过长时整体等比缩小，保证不被顶栏/下方到站信息遮挡 */
+function fitToViewport() {
+    const content = document.querySelector('#content');
+    const maxHeight = window.innerHeight * 0.9;
+    let scale = 1;
+    content.style.fontSize = '';
+    document.body.style.setProperty('--fit', 1);
+    while (content.offsetHeight > maxHeight && scale > 0.3) {
+        scale -= 0.05;
+        document.body.style.setProperty('--fit', scale);
+    }
+}
+
+window.addEventListener('resize', fitToViewport);
 
 window.onload = (e) => processData();
