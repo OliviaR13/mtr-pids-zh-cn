@@ -46,10 +46,21 @@ function updateData() {
     }
 }
 
+function showEmptyState() {
+    const content = document.querySelector('#content');
+    if (!content) return;
+    content.innerHTML = `
+        <div>
+            <h1 class="header-zh">暫無車廂載客資料</h1>
+            <h1 class="header-en">Car loading data currently unavailable</h1>
+        </div>
+    `;
+}
+
 window.onload = () => {
     let errorMsg = parseQuery();
-    if (errorMsg.length > 0) {
-        document.body.innerHTML = errorMsg.join("<br>");
+    if (errorMsg.length > 0 || !paxData.trim()) {
+        showEmptyState();
         return;
     }
 
