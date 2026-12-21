@@ -67,7 +67,8 @@ const LANG = {
                     name: "首班车开始显示时间（分钟）",
                 },
                 platform_number: "显示月台编号",
-                line: "在顶部显示线路名称"
+                line: "在顶部显示线路名称",
+                keep_screen_on: "屏幕常亮"
             },
             generic: {
                 fullscreen: {
