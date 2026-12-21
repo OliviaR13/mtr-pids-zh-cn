@@ -30,6 +30,8 @@ const app = createApp({
         const rtHeaderReference = ref(SETTINGS.rtHeader);
         const keepScreenOnReference = ref(SETTINGS.keepScreenOn);
         let wakeLockSentinel = null;
+        let noSleepVideo = null;
+        const isIOSStandalone = window.navigator.standalone === true;
         const customRouteColorReference = ref(API.customRoute.color);
         const firstTrainCutoffReference = ref(SETTINGS.firstTrainCutoff);
         const isFullscreen = ref(document.fullscreenElement != null);
@@ -118,20 +120,64 @@ const app = createApp({
             isFullscreen.value = document.fullscreenElement != null;
         }
 
+        function ensureNoSleepVideo() {
+            if (noSleepVideo) return noSleepVideo;
+            const v = document.createElement('video');
+            v.src = './assets/media/nosleep.mp4';
+            v.muted = true;
+            v.loop = true;
+            v.playsInline = true;
+            v.setAttribute('playsinline', '');
+            v.setAttribute('webkit-playsinline', '');
+            v.setAttribute('muted', '');
+            v.setAttribute('aria-hidden', 'true');
+            v.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1;';
+            document.body.appendChild(v);
+            noSleepVideo = v;
+            return v;
+        }
+
+        function startNoSleepFallback() {
+            const v = ensureNoSleepVideo();
+            if (v.paused) {
+                v.play().catch(() => {});
+            }
+        }
+
+        function stopNoSleepFallback() {
+            if (noSleepVideo && !noSleepVideo.paused) {
+                noSleepVideo.pause();
+            }
+        }
+
         async function requestWakeLock() {
-            if (!('wakeLock' in navigator) || !keepScreenOnReference.value || document.visibilityState !== 'visible') return;
-            if (wakeLockSentinel && !wakeLockSentinel.released) return;
-            try {
-                wakeLockSentinel = await navigator.wakeLock.request('screen');
-                wakeLockSentinel.addEventListener('release', () => {
-                    wakeLockSentinel = null;
-                });
-            } catch {
-                wakeLockSentinel = null;
+            if (!keepScreenOnReference.value || document.visibilityState !== 'visible') return;
+            let nativeOk = false;
+            if ('wakeLock' in navigator) {
+                if (wakeLockSentinel && !wakeLockSentinel.released) {
+                    nativeOk = true;
+                } else {
+                    try {
+                        wakeLockSentinel = await navigator.wakeLock.request('screen');
+                        nativeOk = true;
+                        wakeLockSentinel.addEventListener('release', () => {
+                            wakeLockSentinel = null;
+                        });
+                    } catch {
+                        wakeLockSentinel = null;
+                    }
+                }
+            }
+            // iOS Home Screen PWAs can ignore/drop native Wake Lock; keep silent video active as fallback.
+            if (!nativeOk || isIOSStandalone) {
+                startNoSleepFallback();
+            } else {
+                stopNoSleepFallback();
             }
         }
 
         async function releaseWakeLock() {
+            stopNoSleepFallback();
             if (!wakeLockSentinel) return;
             try {
                 await wakeLockSentinel.release();
@@ -145,17 +191,26 @@ const app = createApp({
             }
         }
 
+        function handleUserGesture() {
+            if (keepScreenOnReference.value) {
+                requestWakeLock();
+            }
+        }
+
         watchEffect(() => {
             if (keepScreenOnReference.value) {
                 requestWakeLock();
             } else {
                 releaseWakeLock();
             }
+            save();
         });
 
         onMounted(() => {
             document.addEventListener('fullscreenchange', handleFullscreenChange);
             document.addEventListener('visibilitychange', handleVisibilityChange);
+            document.addEventListener('touchend', handleUserGesture, { passive: true });
+            document.addEventListener('click', handleUserGesture, { passive: true });
             if (keepScreenOnReference.value) {
                 requestWakeLock();
             }
@@ -164,6 +219,8 @@ const app = createApp({
         onUnmounted(() => {
             document.removeEventListener('fullscreenchange', handleFullscreenChange);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
+            document.removeEventListener('touchend', handleUserGesture);
+            document.removeEventListener('click', handleUserGesture);
             releaseWakeLock();
         });
 
@@ -178,6 +235,9 @@ const app = createApp({
 
         function close(e) {
             e.preventDefault();
+            if (keepScreenOnReference.value) {
+                requestWakeLock();
+            }
             document.querySelector("#overlay").classList.add('hidden');
             save();
             localStorage.setItem("ui_language", locale.value);
