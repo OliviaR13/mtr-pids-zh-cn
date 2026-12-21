@@ -16,9 +16,6 @@ function read() {
         SETTINGS.direction = savedSettings.direction;
         SETTINGS.station = savedSettings.station;
         SETTINGS.route = savedSettings.route;
-        if (typeof savedSettings.showDepartingTransition === 'boolean') {
-            SETTINGS.showDepartingTransition = savedSettings.showDepartingTransition;
-        }
     }
 }
 

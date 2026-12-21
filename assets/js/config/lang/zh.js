@@ -66,8 +66,7 @@ const LANG = {
                     name: "首班车开始显示时间（分钟）",
                 },
                 platform_number: "显示月台编号",
-                line: "在顶部显示线路名称",
-                departing_transition: "中途站显示「正在离开」过渡（25 秒）"
+                line: "在顶部显示线路名称"
             },
             generic: {
                 fullscreen: {
