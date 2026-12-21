@@ -88,13 +88,13 @@ function drawUI(etaData) {
 
         let tableRow = "";
         const lrtElement = entry.route.isLRT ? `<span class="lrt-route" style="border-color: ${entry.route.secondaryColor}">${entry.route.initials}</span>` : "";
-        const carBadge = entry.route.isLRT && entry.trainLength ? `<span class="status-tag status-cars">${entry.trainLength}${switchLang("卡|C")}</span>` : "";
+        const carIcon = entry.route.isLRT && entry.trainLength ? renderLrtCarIcon(entry.trainLength) : "";
         const specialBadge = entry.isSpecial ? `<span class="status-tag status-special">${switchLang("特別|Special")}</span>` : "";
         const remarkText = entry.remark ? `<span class="status-remark">${switchLang(entry.remark)}</span>` : "";
         const delayBadge = entry.isDelay ? `<span class="status-tag status-delay">${switchLang("延誤|Delay")}</span>` : "";
         const platformElement = SETTINGS.showPlatform ? `<td class="plat"><span class="plat-circle" style="background-color: ${entry.route.color}">${entry.plat}</span></td>` : `<td class="plat"></td>`;
-        const ETAElement = `<td class="eta scalable">${delayBadge}${time} <span class="etamin">${switchLang(timetext)}</span></td>`
-        const destElement = `<td class="destination scalable">${lrtElement}<div class="destination-name">${destinationName}${carBadge}${specialBadge}${remarkText}</div></td>`;
+        const ETAElement = `<td class="eta scalable">${carIcon}${delayBadge}${time} <span class="etamin">${switchLang(timetext)}</span></td>`
+        const destElement = `<td class="destination scalable">${lrtElement}<div class="destination-name">${destinationName}${specialBadge}${remarkText}</div></td>`;
 
         tableRow += destElement;
         tableRow += platformElement;
@@ -108,6 +108,25 @@ function drawUI(etaData) {
 
     changeUIPreset();
     adjustLayoutSize();
+}
+
+/* Render 1- or 2-car side-profile silhouette matching real HK Light Rail PIDS displays */
+function renderLrtCarIcon(count) {
+    const cars = Math.min(Math.max(parseInt(count, 10) || 1, 1), 2);
+    const singleCar = (x) => `
+        <g transform="translate(${x}, 0)">
+            <path d="M2 5.5C2 3.8 3.2 2.5 5 2.5H25C26.8 2.5 28 3.8 28 5.5V14.5C28 15.6 27.1 16.5 26 16.5H4C2.9 16.5 2 15.6 2 14.5V5.5Z" fill="currentColor"/>
+            <rect x="4.5" y="5.5" width="4.5" height="4.5" rx="0.8" fill="#ffffff"/>
+            <rect x="10.5" y="5.5" width="5" height="4.5" rx="0.8" fill="#ffffff"/>
+            <rect x="17" y="5.5" width="5" height="4.5" rx="0.8" fill="#ffffff"/>
+            <rect x="23.2" y="5.5" width="2.6" height="6.8" rx="0.6" fill="#ffffff"/>
+            <circle cx="8" cy="17.8" r="2.1" fill="currentColor"/>
+            <circle cx="22" cy="17.8" r="2.1" fill="currentColor"/>
+        </g>`;
+    const width = cars === 2 ? 62 : 30;
+    const coupler = cars === 2 ? `<rect x="28.2" y="11" width="5.6" height="2.4" fill="currentColor"/>` : "";
+    const label = cars === 2 ? "2 cars" : "1 car";
+    return `<span class="lrt-cars-icon" title="${label}" aria-label="${label}"><svg viewBox="0 0 ${width} 21" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">${singleCar(0)}${coupler}${cars === 2 ? singleCar(32) : ""}</svg></span>`;
 }
 
 /* Show "Airport & AsiaWorld-Expo" before Airport Station */

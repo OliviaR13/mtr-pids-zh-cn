@@ -215,9 +215,19 @@ b {
     color: #ffffff;
 }
 
-.status-cars {
-    background-color: #0f172a;
-    color: #ffffff;
+.lrt-cars-icon {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-right: 0.28em;
+    color: var(--mtr-blue, #002b54);
+    transform: translateY(-0.06em);
+}
+
+.lrt-cars-icon svg {
+    height: 0.42em;
+    width: auto;
+    display: block;
 }
 
 .status-special {
