@@ -193,3 +193,49 @@ b {
 .marquee {
     width: max-content;
 }
+/* Live feed status indicators (delay, LRT car count, special, service ended/suspended) */
+.status-tag {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: 0.3em;
+    padding: 0.1em 0.35em;
+    border-radius: 0.2em;
+    font-size: 0.34em;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.status-delay {
+    margin-left: 0;
+    margin-right: 0.35em;
+    background-color: #d97706;
+    color: #ffffff;
+}
+
+.status-cars {
+    background-color: #0f172a;
+    color: #ffffff;
+}
+
+.status-special {
+    background-color: #af2948;
+    color: #ffffff;
+}
+
+.status-remark {
+    margin-left: 0.35em;
+    font-size: 0.36em;
+    font-weight: 600;
+    color: #334155;
+}
+
+.service-status-cell {
+    text-align: center;
+    font-size: 7vmin;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+}

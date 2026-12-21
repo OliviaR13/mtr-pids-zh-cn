@@ -29,7 +29,12 @@ class ArrivalEntry {
     isDeparture;
     firstClassCar;
     via;
-    constructor(dest, ttnt, absTime, route, platformNumber, isLRT, isDeparture, paxLoad, firstClass, via) {
+    isDelay;
+    source;
+    trainLength;
+    isSpecial;
+    remark;
+    constructor(dest, ttnt, absTime, route, platformNumber, isLRT, isDeparture, paxLoad, firstClass, via, meta = {}) {
         this.dest = dest;
         this.ttnt = ttnt;
         this.absTime = absTime;
@@ -40,6 +45,11 @@ class ArrivalEntry {
         this.firstClassCar = firstClass;
         this.route = route;
         this.via = via;
+        this.isDelay = Boolean(meta.isDelay);
+        this.source = meta.source ?? null;
+        this.trainLength = meta.trainLength ?? null;
+        this.isSpecial = Boolean(meta.isSpecial);
+        this.remark = meta.remark ?? "";
     }
 }
 

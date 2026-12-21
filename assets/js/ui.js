@@ -47,7 +47,14 @@ function drawUI(etaData) {
         let entry = etaData[entryIndex];
 
         if (!thisRowIsVisible || !thisRowHaveETA || !arrivalEntryValid || entry == null) {
-            $(this).replaceWith(`<tr><td class="destination">&nbsp;</td><td style="width:10%">&nbsp;</td><td class="eta">&nbsp;</td></tr>`);
+            if (i === 0 && etaData.length === 0 && etaData.meta && (etaData.meta.status == 0 || etaData.meta.endService)) {
+                const statusText = etaData.meta.endService
+                    ? switchLang("停止服務|Service Ended")
+                    : (etaData.meta.message || switchLang("暫停服務|Service Suspended"));
+                $(this).replaceWith(`<tr class="service-status-row"><td colspan="3" class="service-status-cell">${statusText}</td></tr>`);
+            } else {
+                $(this).replaceWith(`<tr><td class="destination">&nbsp;</td><td style="width:10%">&nbsp;</td><td class="eta">&nbsp;</td></tr>`);
+            }
             return;
         }
         
@@ -71,7 +78,7 @@ function drawUI(etaData) {
             time = getETAmin(entry.ttnt, entry.isDeparture);
 
             if(entry.ttnt == 0) {
-                timetext = "";
+                timetext = entry.isDeparture ? "正在離開|Departing" : "即將抵達|Arriving";
             } else if(entry.ttnt == 1) {
                 timetext = entry.isDeparture ? "正在離開|Departing" : "即將抵達|Arriving";
             } else {
@@ -81,9 +88,13 @@ function drawUI(etaData) {
 
         let tableRow = "";
         const lrtElement = entry.route.isLRT ? `<span class="lrt-route" style="border-color: ${entry.route.secondaryColor}">${entry.route.initials}</span>` : "";
+        const carBadge = entry.route.isLRT && entry.trainLength ? `<span class="status-tag status-cars">${entry.trainLength}${switchLang("卡|C")}</span>` : "";
+        const specialBadge = entry.isSpecial ? `<span class="status-tag status-special">${switchLang("特別|Special")}</span>` : "";
+        const remarkText = entry.remark ? `<span class="status-remark">${switchLang(entry.remark)}</span>` : "";
+        const delayBadge = entry.isDelay ? `<span class="status-tag status-delay">${switchLang("延誤|Delay")}</span>` : "";
         const platformElement = SETTINGS.showPlatform ? `<td class="plat"><span class="plat-circle" style="background-color: ${entry.route.color}">${entry.plat}</span></td>` : `<td class="plat"></td>`;
-        const ETAElement = `<td class="eta scalable">${time} <span class="etamin">${switchLang(timetext)}</span></td>`
-        const destElement = `<td class="destination scalable">${lrtElement}<div class="destination-name">${destinationName}</div></td>`;
+        const ETAElement = `<td class="eta scalable">${delayBadge}${time} <span class="etamin">${switchLang(timetext)}</span></td>`
+        const destElement = `<td class="destination scalable">${lrtElement}<div class="destination-name">${destinationName}${carBadge}${specialBadge}${remarkText}</div></td>`;
 
         tableRow += destElement;
         tableRow += platformElement;
