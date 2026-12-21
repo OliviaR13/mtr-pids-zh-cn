@@ -28,6 +28,27 @@ function selectPaxEntry(etaData) {
     return validPaxEntries[0];
 }
 
+/* 列车即将开出时自动显示「请勿靠近车门」；手动选择的特别信息优先 */
+const AUTO_STANDBACK_ID = "STANDBACK_TRAIN";
+const AUTO_STANDBACK_HOLD_MS = 8000;
+let autoStandbackUntil = 0;
+
+function isDepartingNow(entry) {
+    if (!entry) return false;
+    if (entry.ttnt === 0) return !(entry.isLRT && !entry.isDeparture);
+    return entry.ttnt === 1 && entry.isDeparture === true;
+}
+
+function getActiveAdhoc(etaData) {
+    if (SETTINGS.adhoc != "NONE") return SETTINGS.adhoc;
+    if (SETTINGS.displayMode == DisplayMode.NT4 || SETTINGS.displayMode == DisplayMode.NT4_CT) return "NONE";
+
+    if (isDepartingNow(etaData?.[0])) {
+        autoStandbackUntil = Date.now() + AUTO_STANDBACK_HOLD_MS; // 保持一段时间，避免数据刷新造成闪烁
+    }
+    return Date.now() < autoStandbackUntil ? AUTO_STANDBACK_ID : "NONE";
+}
+
 function cycle() {
     const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
 
@@ -98,6 +119,8 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     }
     
     $('#promo').show();
+
+    const activeAdhoc = getActiveAdhoc(etaData);
     
     let firstTrainTooLong = SETTINGS.debugMode ? false : etaData.length == 0 || etaData[0].ttnt > 20; // 4 row ttnt not displayed if first train over 20min
 
@@ -108,8 +131,8 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
         needRerender = true;
     }
 
-    if (SETTINGS.adhoc != "NONE") {
-        nextPromoCycle = promotionData.special.filter(e => e.id == SETTINGS.adhoc)[0];
+    if (activeAdhoc != "NONE") {
+        nextPromoCycle = promotionData.special.filter(e => e.id == activeAdhoc)[0];
     } else if (isPaxNt4) {
         nextPromoCycle = getPaxLoadPromo();
     }
@@ -122,7 +145,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
         $(`.promo-${promo.id}`).hide()
     }
 
-    const showingTtnt4 = shouldShowTtnt && SETTINGS.adhoc == "NONE";
+    const showingTtnt4 = shouldShowTtnt && activeAdhoc == "NONE";
     if (showingTtnt4) {
         setArrivalVisibility([true, true, true, true]);
         notifyFeatured(null);
@@ -143,7 +166,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     
     document.querySelector("#promo").classList.remove("fullscreen");
 
-    if (SETTINGS.adhoc != "NONE" && !nextPromoCycle.isPaxLoad) {
+    if (activeAdhoc != "NONE" && !nextPromoCycle.isPaxLoad) {
         let fullURL = nextPromoCycle.framesrc + nextPromoCycle.queryString;
         let needRefreshPromoSrc = false;
         $('#promo').show();
@@ -180,7 +203,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
             if (curURL != nextPromoCycle.framesrc) {
                 $frame.attr("src", nextPromoCycle.framesrc);
             }
-            if (SETTINGS.adhoc == "NONE") {
+            if (activeAdhoc == "NONE") {
                 cycle();
                 onCycle();
                 needRerender = true;
