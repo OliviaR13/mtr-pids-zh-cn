@@ -7,6 +7,46 @@ import { getRoute } from './static/data.js';
 import { getSuitableAPI } from './static/eta_api.js';
 
 let etaData = [];
+let lastConfigKey = null;
+let fetchSeq = 0;
+let inFlightKey = null;
+
+function getConfigKey() {
+    return `${SETTINGS.dataSource}|${SETTINGS.route}|${SETTINGS.station}|${SETTINGS.direction}`;
+}
+
+async function updateETA(force = false) {
+    const configKey = getConfigKey();
+    const configChanged = lastConfigKey !== null && configKey !== lastConfigKey;
+
+    if (configChanged) {
+        lastConfigKey = configKey;
+        etaData = [];
+        UI.draw(etaData);
+    } else if (!force && inFlightKey === configKey) {
+        return;
+    }
+
+    lastConfigKey = configKey;
+    const route = getRoute(SETTINGS.route);
+    const api = getSuitableAPI(SETTINGS.route);
+    if (api == null) return;
+
+    const mySeq = ++fetchSeq;
+    inFlightKey = configKey;
+    try {
+        const data = await ETA_CONTROLLER.getETA(api, route.initials, SETTINGS.station, SETTINGS.direction);
+        if (mySeq !== fetchSeq || getConfigKey() !== configKey) {
+            return;
+        }
+        etaData = data;
+        UI.draw(etaData);
+    } finally {
+        if (mySeq === fetchSeq) {
+            inFlightKey = null;
+        }
+    }
+}
 
 function parseQuery() {
     let params = (new URL(document.location)).searchParams;
@@ -16,20 +56,15 @@ function parseQuery() {
     }
 }
 
-async function updateETA() {
-    let route = getRoute(SETTINGS.route);
-    let api = getSuitableAPI(SETTINGS.route);
-    if (api == null) return;
-
-    let data = await ETA_CONTROLLER.getETA(api, route.initials, SETTINGS.station, SETTINGS.direction);
-    etaData = data;
-}
-
 $(document).ready(async function() {
     parseQuery();
     UI.setup();
     UI.draw([]);
-    await updateETA();
+    await updateETA(true);
+
+    window.addEventListener('pids-config-changed', () => {
+        updateETA(true);
+    });
 
     setInterval(() => {
         updateETA();

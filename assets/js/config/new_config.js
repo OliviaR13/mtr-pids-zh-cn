@@ -105,11 +105,25 @@ const app = createApp({
             // Prevent direction from defaulting to the same station we're in
             if (route.directionInfo[0] == newlySelectedStation.initials && directionReference.value == 'UP') directionReference.value = "DOWN";
             if (route.directionInfo[1] == newlySelectedStation.initials && directionReference.value == 'DOWN') directionReference.value = "UP";
+            notifyConfigChanged();
         });
 
-        watchEffect(() => SETTINGS.station = toRaw(stationReference.value));
-        watchEffect(() => SETTINGS.dataSource = toRaw(dataSourceReference.value));
-        watchEffect(() => SETTINGS.direction = toRaw(directionReference.value));
+        function notifyConfigChanged() {
+            window.dispatchEvent(new CustomEvent('pids-config-changed'));
+        }
+
+        watchEffect(() => {
+            SETTINGS.station = toRaw(stationReference.value);
+            notifyConfigChanged();
+        });
+        watchEffect(() => {
+            SETTINGS.dataSource = toRaw(dataSourceReference.value);
+            notifyConfigChanged();
+        });
+        watchEffect(() => {
+            SETTINGS.direction = toRaw(directionReference.value);
+            notifyConfigChanged();
+        });
         watchEffect(() => SETTINGS.showPlatform = toRaw(showPlatformReference.value));
         watchEffect(() => SETTINGS.rtHeader = toRaw(rtHeaderReference.value));
         watchEffect(() => SETTINGS.keepScreenOn = toRaw(keepScreenOnReference.value));
@@ -241,6 +255,7 @@ const app = createApp({
             document.querySelector("#overlay").classList.add('hidden');
             save();
             localStorage.setItem("ui_language", locale.value);
+            notifyConfigChanged();
         }
 
         return {
