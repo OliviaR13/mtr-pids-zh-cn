@@ -163,42 +163,22 @@ let promotionData = {
         {
             id: "ALIGHT_FIRST",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請讓乘客先下車&en=Please let passengers alight first'
+            queryString: '?zh=請先讓乘客落車&en=Please let passengers exit first'
         },
         {
             id: "MIND_GAP",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=小心空隙&en=Please mind the gap'
+            queryString: '?zh=請小心月台空隙&en=Please mind the gap'
         },
         {
-            id: "NO_RUSH",
+            id: "WAIT_YELLOW_LINE",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請勿衝上衝落&en=Do not rush on or off the train'
+            queryString: '?zh=請在黃綫後面等候&en=Please wait behind the yellow line'
         },
         {
-            id: "PRIORITY_SEATS",
+            id: "WET_FLOOR",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請讓座予有需要人士&en=Please offer seats to those in need'
-        },
-        {
-            id: "DELAY",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=列車服務延誤，請留意廣播&en=Train service delayed. Please listen to announcements'
-        },
-        {
-            id: "LAST_TRAIN",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=尾班車&en=Last train'
-        },
-        {
-            id: "NOT_IN_SERVICE",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=此列車不載客&en=This train is not in service'
-        },
-        {
-            id: "NO_SMOKING",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=月台範圍內嚴禁吸煙&en=No smoking on the platform'
+            queryString: '?zh=上落車時請小心月台濕滑&en=Please beware of the wet floor when boarding and alighting'
         },
         {
             id: "HUH_TML",
