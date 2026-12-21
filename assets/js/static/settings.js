@@ -12,8 +12,7 @@ const settings = {
     showingSpecialMessage: false,
     uiPreset: null,
     rtHeader: false,
-    firstTrainCutoff: 20,
-    showDepartingTransition: true
+    firstTrainCutoff: 20
 }
 
 export default settings;
