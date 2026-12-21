@@ -18,7 +18,7 @@ let etaCache = {
     lastRequestCombo: null
 };
 
-const DEPARTING_HOLD_MS = 25 * 1000;
+const DEPARTING_HOLD_MS = 15 * 1000;
 let lastFeedContext = null;
 let prevHeavyRailEntries = [];
 let departingHolds = new Map();
