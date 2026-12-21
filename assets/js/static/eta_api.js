@@ -206,6 +206,7 @@ const ETA_API = [
     {
         name: "MTR Open Data",
         urls: [
+            "https://mtr-paxload-proxy.oliviar.workers.dev?line={rt}&sta={stn}&lang=zh",
             "https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line={rt}&sta={stn}",
             "https://rp.lx86.workers.dev/mtr?line={rt}&sta={stn}" // Fallback cf worker reverse proxy in-case of CORS misconfiguration. Consider spinning up your own instance if you chose to fork.
         ],
