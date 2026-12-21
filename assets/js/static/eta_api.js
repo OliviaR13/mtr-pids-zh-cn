@@ -210,6 +210,8 @@ const ETA_API = [
             "https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line={rt}&sta={stn}",
             "https://rp.lx86.workers.dev/mtr?line={rt}&sta={stn}" // Fallback cf worker reverse proxy in-case of CORS misconfiguration. Consider spinning up your own instance if you chose to fork.
         ],
+        // Primary Worker proxy (GetHRSchedule) omits isdelay; fetch it from Open Data to keep delay badges working.
+        delayStatusUrl: "https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line={rt}&sta={stn}",
         priority: 0,
         isSuitable: (lineName) => ["KTL", "TWL", "ISL", "TKL", "TML", "EAL", "TCL", "AEL", "SIL", "DRL"].includes(lineName),
         transformData: processHeavyRailData,
