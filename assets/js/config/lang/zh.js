@@ -67,7 +67,7 @@ const LANG = {
                 },
                 platform_number: "显示月台编号",
                 line: "在顶部显示线路名称",
-                departing_transition: "中途站显示「正在离开」过渡（15 秒）"
+                departing_transition: "中途站显示「正在离开」过渡（25 秒）"
             },
             generic: {
                 fullscreen: {
