@@ -34,6 +34,7 @@ class ArrivalEntry {
     trainLength;
     isSpecial;
     remark;
+    direction;
     constructor(dest, ttnt, absTime, route, platformNumber, isLRT, isDeparture, paxLoad, firstClass, via, meta = {}) {
         this.dest = dest;
         this.ttnt = ttnt;
@@ -50,6 +51,7 @@ class ArrivalEntry {
         this.trainLength = meta.trainLength ?? null;
         this.isSpecial = Boolean(meta.isSpecial);
         this.remark = meta.remark ?? "";
+        this.direction = meta.direction ?? null;
     }
 }
 
@@ -66,6 +68,7 @@ class Station {
 
 const DisplayMode = {
     NORMAL: "正常|Normal",
+    PAX_NT4: "載客資料+下四班車|Car Loading + Next 4 Trains",
     AD: "只有廣告|Only Ads",
     ADNT1: "廣告+下一班車|Ads + Next 1 Train",
     NT4: "下四班車|Next 4 Trains",
