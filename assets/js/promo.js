@@ -7,25 +7,75 @@ let nextPromoSwap = 0;
 let currentPromoScreen = 0;
 let shouldShowTtnt = false;
 let languageCounter = 0;
+let lastDisplayMode = null;
+let splitPaxDir = 'UP';
+
+function getPaxLoadPromo() {
+    return promotionData.cycle.find(e => e.isPaxLoad) ?? promotionData.cycle[0];
+}
+
+function selectPaxEntry(etaData) {
+    const validPaxEntries = etaData.filter(e => e?.paxLoad?.length > 1);
+    if (validPaxEntries.length === 0) return null;
+
+    if (SETTINGS.direction === "BOTH_SPLIT") {
+        const preferred = validPaxEntries.find(e => e.direction === splitPaxDir);
+        if (preferred) return preferred;
+        const fallbackDir = splitPaxDir === 'UP' ? 'DOWN' : 'UP';
+        return validPaxEntries.find(e => e.direction === fallbackDir) ?? validPaxEntries[0];
+    }
+
+    return validPaxEntries[0];
+}
 
 function cycle() {
-    if(!shouldShowTtnt) {
+    const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
+
+    if (!shouldShowTtnt) {
         shouldShowTtnt = true;
         nextPromoSwap = Date.now() + 10000;
+        if (SETTINGS.direction === "BOTH_SPLIT") {
+            splitPaxDir = splitPaxDir === 'UP' ? 'DOWN' : 'UP';
+        }
     } else {
         shouldShowTtnt = false;
-        if (currentPromoScreen + 1 < promotionData.cycle.length) {
-            currentPromoScreen++
+        if (isPaxNt4) {
+            const paxIndex = promotionData.cycle.findIndex(e => e.isPaxLoad);
+            currentPromoScreen = paxIndex >= 0 ? paxIndex : 0;
+            const paxPromo = getPaxLoadPromo();
+            nextPromoSwap = Date.now() + paxPromo.duration;
         } else {
-            currentPromoScreen = 0;
+            if (currentPromoScreen + 1 < promotionData.cycle.length) {
+                currentPromoScreen++;
+            } else {
+                currentPromoScreen = 0;
+            }
+            let nextPromo = promotionData.cycle[currentPromoScreen];
+            nextPromoSwap = Date.now() + nextPromo.duration;
         }
-        let nextPromo = promotionData.cycle[currentPromoScreen]
-        nextPromoSwap = Date.now() + nextPromo.duration;
     }
 }
 
-function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
-    let nextPromoCycle = promotionData.cycle[currentPromoScreen];
+function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeaturedEntry) {
+    const notifyFeatured = (entry) => {
+        if (typeof setFeaturedEntry === 'function') {
+            setFeaturedEntry(entry ?? null);
+        }
+    };
+
+    if (lastDisplayMode !== SETTINGS.displayMode) {
+        lastDisplayMode = SETTINGS.displayMode;
+        if (SETTINGS.displayMode == DisplayMode.PAX_NT4) {
+            const paxIndex = promotionData.cycle.findIndex(e => e.isPaxLoad);
+            currentPromoScreen = paxIndex >= 0 ? paxIndex : 0;
+            shouldShowTtnt = false;
+            nextPromoSwap = Date.now() + getPaxLoadPromo().duration;
+            splitPaxDir = 'UP';
+        }
+    }
+
+    const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
+    let nextPromoCycle = isPaxNt4 ? getPaxLoadPromo() : promotionData.cycle[currentPromoScreen];
     let needRerender = false;
     if (Date.now() >= nextPromoSwap) {
         languageCounter++;
@@ -42,6 +92,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
 
     if ((SETTINGS.displayMode == DisplayMode.NT4 || SETTINGS.displayMode == DisplayMode.NT4_CT) && SETTINGS.adhoc == "NONE") {
         setArrivalVisibility([true, true, true, true]);
+        notifyFeatured(null);
         $('#promo').hide();
         return;
     }
@@ -50,7 +101,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
     
     let firstTrainTooLong = SETTINGS.debugMode ? false : etaData.length == 0 || etaData[0].ttnt > 20; // 4 row ttnt not displayed if first train over 20min
 
-    if (shouldShowTtnt && (SETTINGS.displayMode == DisplayMode.AD || SETTINGS.displayMode == DisplayMode.ADNT1 || firstTrainTooLong)) {
+    if (shouldShowTtnt && (SETTINGS.displayMode == DisplayMode.AD || SETTINGS.displayMode == DisplayMode.ADNT1 || (!isPaxNt4 && firstTrainTooLong))) {
         // Skip 4 row arrival
         cycle();
         onCycle();
@@ -59,6 +110,8 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
 
     if (SETTINGS.adhoc != "NONE") {
         nextPromoCycle = promotionData.special.filter(e => e.id == SETTINGS.adhoc)[0];
+    } else if (isPaxNt4) {
+        nextPromoCycle = getPaxLoadPromo();
     }
 
     for (const promo of promotionData.cycle) {
@@ -69,13 +122,16 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
         $(`.promo-${promo.id}`).hide()
     }
 
-    if (shouldShowTtnt && SETTINGS.adhoc == "NONE") {
+    const showingTtnt4 = shouldShowTtnt && SETTINGS.adhoc == "NONE";
+    if (showingTtnt4) {
         setArrivalVisibility([true, true, true, true]);
+        notifyFeatured(null);
         $('#promo').hide();
     } else {
         $('#promo').show();
         $(`.promo-${nextPromoCycle.id}`).show();
         setArrivalVisibility([false, false, false, true]);
+        notifyFeatured(null);
     }
     
     if (SETTINGS.displayMode == DisplayMode.AD) {
@@ -107,11 +163,12 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
         }
     }
 
-    if (nextPromoCycle.isPaxLoad) {
-        const paxEntry = etaData.find(e => e?.paxLoad?.length > 1);
+    if (!showingTtnt4 && nextPromoCycle.isPaxLoad) {
+        const paxEntry = selectPaxEntry(etaData);
         const $frame = $(`.promo-${nextPromoCycle.id}`);
         const curURL = $frame.attr("src");
         if (paxEntry) {
+            notifyFeatured(paxEntry);
             const paxArray = paxEntry.paxLoad.map(pax => pax.availability);
             const firstClassCar = paxEntry.firstClassCar ? paxEntry.firstClassCar : 0;
             const fullURL = `${nextPromoCycle.framesrc}?data=${paxArray.join(",")}&firstClass=${firstClassCar}`;
@@ -119,6 +176,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
                 $frame.attr("src", fullURL);
             }
         } else {
+            notifyFeatured(null);
             if (curURL != nextPromoCycle.framesrc) {
                 $frame.attr("src", nextPromoCycle.framesrc);
             }
@@ -131,7 +189,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
     }
 
     if(needRerender) {
-        draw(etaData, cycleLanguage, onCycle, setArrivalVisibility);
+        draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeaturedEntry);
         return;
     }
 }

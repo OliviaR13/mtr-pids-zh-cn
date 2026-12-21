@@ -160,18 +160,13 @@ function processHeavyRailData(data, route, stn, direction) {
             isDeparture = true;
         }
 
+        const entryDirection = (direction == "BOTH" || direction == "BOTH_SPLIT")
+            ? (arrUP.includes(entry) ? "UP" : "DOWN")
+            : direction;
+
         /* EAL only */
         if (route == "EAL") {
-            if (direction == "BOTH") {
-                /* If this entry is for the UP Direction */
-                if (arrUP.includes(entry)) {
-                    entry.firstClass = 4;
-                } else {
-                    entry.firstClass = 6;
-                }
-            } else {
-                entry.firstClass = direction == "UP" ? 4 : 6
-            }
+            entry.firstClass = entryDirection == "UP" ? 4 : 6;
         }
 
         let arrivalEntry = new ArrivalEntry(
@@ -187,7 +182,8 @@ function processHeavyRailData(data, route, stn, direction) {
             entry.route,
             {
                 isDelay,
-                source: entry.source ?? null
+                source: entry.source ?? null,
+                direction: entryDirection
             }
         );
         finalData.push(arrivalEntry);

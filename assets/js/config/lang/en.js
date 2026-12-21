@@ -57,6 +57,7 @@ const LANG = {
                 mode: {
                     name: "Display Mode",
                     NORMAL: "Normal",
+                    PAX_NT4: "Car Loading + Next 4 Trains",
                     AD: "Promotion Message Only",
                     ADNT1: "Promotion + Next Train",
                     NT4: "Next 4 Train",

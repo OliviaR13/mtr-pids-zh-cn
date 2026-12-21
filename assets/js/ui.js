@@ -9,6 +9,7 @@ import { PIDS_OVERRIDE_DATA, UIPreset, DisplayMode, getRoute } from './static/da
 const Chinese = /\p{Script=Han}/u;
 
 let arrivalVisibility = [true, true, true, true];
+let featuredEntry = null;
 let languageCycle = 0;
 let pauseUIUpdate = false;
 
@@ -20,31 +21,61 @@ function drawUI(etaData) {
     // Promo is responsive for cycling the language, so let it go first
     PROMO.draw(etaData, cycleLanguage, () => {
         marquee.startScroll = Date.now();
-    }, (newVisibility) => arrivalVisibility = newVisibility);
+    }, (newVisibility) => arrivalVisibility = newVisibility, (entry) => featuredEntry = entry);
     HEADER_BAR.draw();
     
     $('body').css('--route-color', getRoute(SETTINGS.route).color);
     
-    if(SETTINGS.direction == "BOTH_SPLIT") {
+    const isShowingFourRows = arrivalVisibility.every(Boolean);
+    const hasSplitDirections = etaData.some(e => e?.direction === "UP" || e?.direction === "DOWN");
+    const isBothSplit = SETTINGS.direction == "BOTH_SPLIT" && isShowingFourRows && hasSplitDirections;
+    if(isBothSplit) {
         $(".divider").show();
     } else {
         $(".divider").hide();
     }
 
+    let splitRows = null;
+    if (isBothSplit) {
+        const validByDir = (dir) => {
+            const list = etaData.filter(e => e?.direction === dir);
+            const firstOk = SETTINGS.debugMode ? true : (list[0]?.ttnt <= SETTINGS.firstTrainCutoff);
+            if (!firstOk) return [];
+            return list.filter(e => SETTINGS.debugMode ? true : isArrivalEntryValid(e)).slice(0, 2);
+        };
+        const upRows = validByDir("UP");
+        const dnRows = validByDir("DOWN");
+        splitRows = [upRows[0] ?? null, upRows[1] ?? null, dnRows[0] ?? null, dnRows[1] ?? null];
+    }
+
+    const isSingleRowMode = arrivalVisibility.filter(Boolean).length === 1;
     let entryIndex = 0;
     $('#arrivalOverlay > tbody > tr').each(function(i) {
         const thisRowIsVisible = arrivalVisibility[i];
-        const thisRowHaveETA = entryIndex <= etaData.length - 1 && etaData[entryIndex] != null;
+        let entry = null;
+        let thisRowHaveETA = false;
+        let arrivalEntryValid = false;
 
-        let arrivalEntryValid = null;
-        // ETA is not displayed if first train is over 20 min.
-        do {
-            arrivalEntryValid = SETTINGS.debugMode ? true : (etaData[0]?.ttnt <= SETTINGS.firstTrainCutoff && isArrivalEntryValid(etaData[entryIndex]));
-            if(etaData[entryIndex] == null) break;
-            if(!arrivalEntryValid) entryIndex++;
-        } while(!arrivalEntryValid);
+        if (isBothSplit) {
+            entry = splitRows[i];
+            thisRowHaveETA = entry != null;
+            arrivalEntryValid = entry != null;
+        } else if (isSingleRowMode && thisRowIsVisible && featuredEntry != null) {
+            entry = featuredEntry;
+            thisRowHaveETA = true;
+            arrivalEntryValid = SETTINGS.debugMode ? true : (entry.ttnt <= SETTINGS.firstTrainCutoff && isArrivalEntryValid(entry));
+        } else {
+            thisRowHaveETA = entryIndex <= etaData.length - 1 && etaData[entryIndex] != null;
+
+            // ETA is not displayed if first train is over 20 min.
+            do {
+                arrivalEntryValid = SETTINGS.debugMode ? true : (etaData[0]?.ttnt <= SETTINGS.firstTrainCutoff && isArrivalEntryValid(etaData[entryIndex]));
+                if(etaData[entryIndex] == null) break;
+                if(!arrivalEntryValid) entryIndex++;
+            } while(!arrivalEntryValid);
             
-        let entry = etaData[entryIndex];
+            entry = etaData[entryIndex];
+        }
 
         if (!thisRowIsVisible || !thisRowHaveETA || !arrivalEntryValid || entry == null) {
             if (i === 0 && etaData.length === 0 && etaData.meta && (etaData.meta.status == 0 || etaData.meta.endService)) {
