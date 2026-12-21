@@ -3,7 +3,7 @@ import LANG_ZH from './lang/zh.js';
 import SETTINGS from '../static/settings.js';
 import { RouteList, DisplayMode, promotionData, getRoute, getStation } from '../static/data.js';
 import API from '../eta_controller.js';
-import { save } from '../local_storage.js';
+import { save, sanitizeCutoff } from '../local_storage.js';
 import LiquidToggle from './liquid_toggle.js';
 import GlassTabs from './glass_tabs.js';
 
@@ -128,7 +128,7 @@ const app = createApp({
         watchEffect(() => SETTINGS.rtHeader = toRaw(rtHeaderReference.value));
         watchEffect(() => SETTINGS.keepScreenOn = toRaw(keepScreenOnReference.value));
         watchEffect(() => API.customRoute.color = toRaw(customRouteColorReference.value));
-        watchEffect(() => SETTINGS.firstTrainCutoff = toRaw(firstTrainCutoffReference.value));
+        watchEffect(() => SETTINGS.firstTrainCutoff = sanitizeCutoff(toRaw(firstTrainCutoffReference.value), 20));
 
         function handleFullscreenChange() {
             isFullscreen.value = document.fullscreenElement != null;
@@ -252,6 +252,7 @@ const app = createApp({
             if (keepScreenOnReference.value) {
                 requestWakeLock();
             }
+            firstTrainCutoffReference.value = sanitizeCutoff(firstTrainCutoffReference.value, 20);
             document.querySelector("#overlay").classList.add('hidden');
             save();
             localStorage.setItem("ui_language", locale.value);

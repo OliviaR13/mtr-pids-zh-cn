@@ -197,7 +197,7 @@
                         </div>
                         <div class="inline-number-field">
                             <label for="first-train-cutoff">{{ $t('settings.sections.display.first_train_cutoff.name') }}</label>
-                            <input id="first-train-cutoff" type="number" min="0" step="1" v-model.number="firstTrainCutoffReference">
+                            <input id="first-train-cutoff" type="number" min="0" max="120" step="1" inputmode="numeric" v-model.number="firstTrainCutoffReference">
                         </div>
                         <div class="toggle-list">
                             <div class="toggle-row">
