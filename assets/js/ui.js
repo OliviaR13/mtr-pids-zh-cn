@@ -93,7 +93,8 @@ function drawUI(etaData) {
         const remarkText = entry.remark ? `<span class="status-remark">${switchLang(entry.remark)}</span>` : "";
         const delayBadge = entry.isDelay ? `<span class="status-tag status-delay">${switchLang("延誤|Delay")}</span>` : "";
         const platformElement = SETTINGS.showPlatform ? `<td class="plat"><span class="plat-circle" style="background-color: ${entry.route.color}">${entry.plat}</span></td>` : `<td class="plat"></td>`;
-        const ETAElement = `<td class="eta scalable">${carIcon}${delayBadge}${time} <span class="etamin">${switchLang(timetext)}</span></td>`
+        const isWordStatus = timetext.includes("正在離開") || timetext.includes("即將抵達");
+        const ETAElement = `<td class="eta scalable${carIcon ? " eta-lrt" : ""}${isWordStatus ? " eta-status" : ""}">${carIcon}${delayBadge}${time}${time !== "" ? " " : ""}<span class="etamin${isWordStatus ? " etamin-status" : ""}">${switchLang(timetext)}</span></td>`
         const destElement = `<td class="destination scalable">${lrtElement}<div class="destination-name">${destinationName}${specialBadge}${remarkText}</div></td>`;
 
         tableRow += destElement;
