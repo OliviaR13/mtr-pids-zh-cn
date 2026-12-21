@@ -49,6 +49,10 @@ const LANG = {
                     STANDBACK_TRAIN: "Stand back from the train doors",
                     STANDBACK_PSD: "Stand back from the platform doors",
                     STANDBACK_APG: "Stand back from the platform gates",
+                    ALIGHT_FIRST: "Let passengers exit first",
+                    MIND_GAP: "Mind the gap",
+                    WAIT_YELLOW_LINE: "Wait behind the yellow line",
+                    WET_FLOOR: "Beware of the wet floor",
                     HUH_TML: "Old Hung Hum WRL Platform",
                     WELCOME_MTR: "Welcome to the MTR",
                     PAX_LOAD: "Train Car Loading",
@@ -84,13 +88,13 @@ const LANG = {
             TWL: "Tsuen Wan Line",
             KTL: "Kwun Tong Line",
             ISL: "Island Line",
-            TKL: "Tsueng Kwan O Line",
+            TKL: "Tseung Kwan O Line",
             TCL: "Tung Chung Line",
             AEL: "Airport Express",
             TML: "Tuen Ma Line",
             EAL: "East Rail Line",
             SIL: "South Island Line",
-            DRL: "Disneyland Resorts Line",
+            DRL: "Disneyland Resort Line",
             LRT: "Light Rail"
         },
         stations: {
@@ -102,12 +106,12 @@ const LANG = {
             WCH: "Wong Chuk Hang",
             OCP: "Ocean Park",
             
-            /* Tsueng Kwan O Line */
+            /* Tseung Kwan O Line */
             NOP: "North Point",
             QUB: "Quarry Bay",
             YAT: "Yau Tong",
             TIK: "Tiu Keng Leng",
-            TKO: "Tsueng Kwan O",
+            TKO: "Tseung Kwan O",
             LHP: "LOHAS Park",
             HAH: "Hang Hau",
             POA: "Po Lam",

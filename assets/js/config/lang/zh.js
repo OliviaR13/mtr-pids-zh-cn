@@ -50,6 +50,10 @@ const LANG = {
                     STANDBACK_TRAIN: "请勿靠近车门",
                     STANDBACK_PSD: "请勿靠近月台门",
                     STANDBACK_APG: "请勿靠近闸门",
+                    ALIGHT_FIRST: "请先让乘客落车",
+                    MIND_GAP: "请小心月台空隙",
+                    WAIT_YELLOW_LINE: "请在黄线后面等候",
+                    WET_FLOOR: "上落车时请小心月台湿滑",
                     HUH_TML: "旧红磡站屯马线换乘显示",
                     WELCOME_MTR: "欢迎乘搭港铁",
                     PAX_LOAD: "车厢拥挤度",
@@ -103,7 +107,7 @@ const LANG = {
             WCH: "黄竹坑",
             OCP: "海洋公园",
             
-            /* Tsueng Kwan O Line */
+            /* Tseung Kwan O Line */
             NOP: "北角",
             QUB: "鲗鱼涌",
             YAT: "油塘",
