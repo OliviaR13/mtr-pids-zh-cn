@@ -37,9 +37,11 @@ function updateData() {
             elem.classList.add("head");
             elem.innerHTML += `<img class="scalable" src="./Pax${paxLoad}H.png">`;
         } else {
-            elem.innerHTML += `<img class="scalable" src="./Pax${paxLoad}.png"></div>`;
+            elem.innerHTML += `<img class="scalable" src="./Pax${paxLoad}.png">`;
         }
-        let carElement = car == firstClassCar ? `<p class="firstclass-zh">頭等</p><p class="firstclass-en">First Class</p>` : `<p>${car}</p>`;
+        let carElement = car == firstClassCar
+            ? `<div class="car-label firstclass-label"><p class="firstclass-zh">頭等</p><p class="firstclass-en">First Class</p></div>`
+            : `<div class="car-label"><p class="car-num">${car}</p></div>`;
         elem.innerHTML += carElement;
         document.querySelector('#pax').appendChild(elem);
         car++;
