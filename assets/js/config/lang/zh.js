@@ -103,7 +103,7 @@ const LANG = {
             WCH: "黄竹坑",
             OCP: "海洋公园",
             
-            /* Tsueng Kwan O Line */
+            /* Tseung Kwan O Line */
             NOP: "北角",
             QUB: "鲗鱼涌",
             YAT: "油塘",

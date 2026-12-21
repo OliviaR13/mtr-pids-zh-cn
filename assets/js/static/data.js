@@ -79,7 +79,7 @@ const RouteList = {
     'TWL': new Route('TWL', '荃灣綫|Tsuen Wan Line', '#ff0000', '#ff0000', false, ["TSW", "CEN"], ["CEN", "ADM", "TST", "JOR", "YMT", "MOK", "PRE", "SSP", "CSW", "LCK", "MEF", "LAK", "KWF", "KWH", "TWH", "TSW"]),
     'KTL': new Route('KTL', '觀塘綫|Kwun Tong Line', '#1a9431', '#1a9431', false, ["TIK", "WHA"], ["TIK", "YAT", "LAT", "KWT", "NTK", "KOB", "CHH", "DIH", "WTS", "LOF", "KOT", "SKM", "PRE", "MOK", "YMT", "HOM", "WHA"]),
     'ISL': new Route('ISL', '港島綫|Island Line', '#007dc5', '#007dc5', false, ["CHW", "KET"], ["KET", "HKU", "SYP", "SHW", "CEN", "ADM", "WAC", "CAB", "TIH", "FOH", "NOP", "QUB", "TAK", "SWH", "SKW", "HFC", "CHW"]),
-    'TKL': new Route('TKL', '將軍澳綫|Tsueng Kwan O Line', '#7d499d', '#7d499d', false, ["POA;LHP", "NOP"], ["NOP", "QUB", "YAT", "TIK", "TKO", "LHP", "HAH", "POA"]),
+    'TKL': new Route('TKL', '將軍澳綫|Tseung Kwan O Line', '#7d499d', '#7d499d', false, ["POA;LHP", "NOP"], ["NOP", "QUB", "YAT", "TIK", "TKO", "LHP", "HAH", "POA"]),
     
     'TCL': new Route('TCL', '東涌綫|Tung Chung Line', '#f7943e', '#f7943e', false, ["TUC", "HOK"], ["HOK", "KOW", "OLY", "NAC", "LAK", "TSY", "SUN", "TUC"]),
     'AEL': new Route('AEL', '機場快綫|Airport Express', '#00888a', '#00888a', false, ["AWE", "HOK"], ["HOK", "KOW", "TSY", "AIR", "AWE"]),
@@ -89,7 +89,7 @@ const RouteList = {
     
     'SIL': new Route('SIL', '南港島綫|South Island Line', '#bac429', '#bac429', false, ["SOH", "ADM"], ["ADM", "OCP", "WCH", "LET", "SOH"]),
     
-    'DRL': new Route('DRL', '迪士尼綫|Disneyland Resorts Line', '#f173ac', '#f173ac', false, ["SUN", "DIS"], ["SUN", "DIS"]),
+    'DRL': new Route('DRL', '迪士尼綫|Disneyland Resort Line', '#f173ac', '#f173ac', false, ["SUN", "DIS"], ["SUN", "DIS"]),
     
     'LRT': new Route('LRT', '輕鐵|Light Rail', '#d3a809', '#d3a809', true, [], ["1", "10", "15", "20", "30", "40", "50", "60", "70", "75", "80", "90", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "212", "220", "230", "240", "250", "260", "265", "270", "275", "280", "295", "300", "310", "320", "330", "340", "350", "360", "370", "380", "390", "400", "425", "430", "435", "445", "448", "450", "455", "460", "468", "480", "490", "500", "510", "520", "530", "540", "550", "560", "570", "580", "590", "600", "920"], false),
     'LR505': new Route('505', '輕鐵 505|Light Rail 505', '#d3a809', '#da2128', true, [], ["1", "10", "15", "20", "30", "40", "50", "60", "70", "75", "80", "90", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "212", "220", "230", "240", "250", "260", "265", "270", "275", "280", "295", "300", "310", "320", "330", "340", "350", "360", "370", "380", "390", "400", "425", "430", "435", "445", "448", "450", "455", "460", "468", "480", "490", "500", "510", "520", "530", "540", "550", "560", "570", "580", "590", "600", "920"], true),
@@ -311,7 +311,7 @@ const PIDS_OVERRIDE_DATA = {
 }
 
 const StationList = new Map([
-    /* Disneyland Resorts Line */
+    /* Disneyland Resort Line */
     ['DIS', new Station("DIS", "迪士尼|Disneyland Resort", [])],
 
     /* South Island Line */
@@ -320,12 +320,12 @@ const StationList = new Map([
     ['WCH', new Station("WCH", "黃竹坑|Wong Chuk Hang", [])],
     ['OCP', new Station("OCP", "海洋公園|Ocean Park", [])],
 
-    /* Tsueng Kwan O Line */
+    /* Tseung Kwan O Line */
     ['NOP', new Station("NOP", "北角|North Point", [])],
     ['QUB', new Station("QUB", "鰂魚涌|Quarry Bay", [])],
     ['YAT', new Station("YAT", "油塘|Yau Tong", [])],
     ['TIK', new Station("TIK", "調景嶺|Tiu Keng Leng", [])],
-    ['TKO', new Station("TKO", "將軍澳|Tsueng Kwan O", [])],
+    ['TKO', new Station("TKO", "將軍澳|Tseung Kwan O", [])],
     ['LHP', new Station("LHP", "康城|LOHAS Park", [])],
     ['HAH', new Station("HAH", "坑口|Hang Hau", [])],
     ['POA', new Station("POA", "寶琳|Po Lam", [])],

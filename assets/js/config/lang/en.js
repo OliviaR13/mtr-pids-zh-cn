@@ -84,13 +84,13 @@ const LANG = {
             TWL: "Tsuen Wan Line",
             KTL: "Kwun Tong Line",
             ISL: "Island Line",
-            TKL: "Tsueng Kwan O Line",
+            TKL: "Tseung Kwan O Line",
             TCL: "Tung Chung Line",
             AEL: "Airport Express",
             TML: "Tuen Ma Line",
             EAL: "East Rail Line",
             SIL: "South Island Line",
-            DRL: "Disneyland Resorts Line",
+            DRL: "Disneyland Resort Line",
             LRT: "Light Rail"
         },
         stations: {
@@ -102,12 +102,12 @@ const LANG = {
             WCH: "Wong Chuk Hang",
             OCP: "Ocean Park",
             
-            /* Tsueng Kwan O Line */
+            /* Tseung Kwan O Line */
             NOP: "North Point",
             QUB: "Quarry Bay",
             YAT: "Yau Tong",
             TIK: "Tiu Keng Leng",
-            TKO: "Tsueng Kwan O",
+            TKO: "Tseung Kwan O",
             LHP: "LOHAS Park",
             HAH: "Hang Hau",
             POA: "Po Lam",
