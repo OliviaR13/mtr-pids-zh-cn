@@ -12,7 +12,8 @@ const settings = {
     showingSpecialMessage: false,
     uiPreset: null,
     rtHeader: false,
-    firstTrainCutoff: 20
+    firstTrainCutoff: 20,
+    keepScreenOn: false
 }
 
 export default settings;

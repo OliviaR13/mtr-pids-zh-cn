@@ -28,6 +28,8 @@ const app = createApp({
         const directionReference = ref(SETTINGS.direction);
         const showPlatformReference = ref(SETTINGS.showPlatform);
         const rtHeaderReference = ref(SETTINGS.rtHeader);
+        const keepScreenOnReference = ref(SETTINGS.keepScreenOn);
+        let wakeLockSentinel = null;
         const customRouteColorReference = ref(API.customRoute.color);
         const firstTrainCutoffReference = ref(SETTINGS.firstTrainCutoff);
         const isFullscreen = ref(document.fullscreenElement != null);
@@ -108,6 +110,7 @@ const app = createApp({
         watchEffect(() => SETTINGS.direction = toRaw(directionReference.value));
         watchEffect(() => SETTINGS.showPlatform = toRaw(showPlatformReference.value));
         watchEffect(() => SETTINGS.rtHeader = toRaw(rtHeaderReference.value));
+        watchEffect(() => SETTINGS.keepScreenOn = toRaw(keepScreenOnReference.value));
         watchEffect(() => API.customRoute.color = toRaw(customRouteColorReference.value));
         watchEffect(() => SETTINGS.firstTrainCutoff = toRaw(firstTrainCutoffReference.value));
 
@@ -115,12 +118,53 @@ const app = createApp({
             isFullscreen.value = document.fullscreenElement != null;
         }
 
+        async function requestWakeLock() {
+            if (!('wakeLock' in navigator) || !keepScreenOnReference.value || document.visibilityState !== 'visible') return;
+            if (wakeLockSentinel && !wakeLockSentinel.released) return;
+            try {
+                wakeLockSentinel = await navigator.wakeLock.request('screen');
+                wakeLockSentinel.addEventListener('release', () => {
+                    wakeLockSentinel = null;
+                });
+            } catch {
+                wakeLockSentinel = null;
+            }
+        }
+
+        async function releaseWakeLock() {
+            if (!wakeLockSentinel) return;
+            try {
+                await wakeLockSentinel.release();
+            } catch {}
+            wakeLockSentinel = null;
+        }
+
+        function handleVisibilityChange() {
+            if (document.visibilityState === 'visible' && keepScreenOnReference.value) {
+                requestWakeLock();
+            }
+        }
+
+        watchEffect(() => {
+            if (keepScreenOnReference.value) {
+                requestWakeLock();
+            } else {
+                releaseWakeLock();
+            }
+        });
+
         onMounted(() => {
             document.addEventListener('fullscreenchange', handleFullscreenChange);
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            if (keepScreenOnReference.value) {
+                requestWakeLock();
+            }
         });
 
         onUnmounted(() => {
             document.removeEventListener('fullscreenchange', handleFullscreenChange);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            releaseWakeLock();
         });
 
         function toggleFullscreen(e) {
@@ -150,6 +194,7 @@ const app = createApp({
             directionReference,
             showPlatformReference,
             rtHeaderReference,
+            keepScreenOnReference,
             customRouteColorReference,
             firstTrainCutoffReference,
             API,

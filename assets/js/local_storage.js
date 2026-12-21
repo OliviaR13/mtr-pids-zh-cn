@@ -16,6 +16,9 @@ function read() {
         SETTINGS.direction = savedSettings.direction;
         SETTINGS.station = savedSettings.station;
         SETTINGS.route = savedSettings.route;
+        if (typeof savedSettings.keepScreenOn === 'boolean') {
+            SETTINGS.keepScreenOn = savedSettings.keepScreenOn;
+        }
     }
 }
 
