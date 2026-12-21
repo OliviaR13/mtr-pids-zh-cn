@@ -190,9 +190,20 @@ b {
     width: calc(calc(1vw + 1vh) * 18.8);
 }
 
+.eta.eta-status {
+    vertical-align: middle;
+}
+
 .etamin.etamin-status {
-    font-size: 0.52em;
+    display: inline-block;
+    font-size: 0.68em;
+    line-height: 1;
+    vertical-align: middle;
     letter-spacing: -0.015em;
+}
+
+.eta.eta-lrt .etamin.etamin-status {
+    font-size: 0.52em;
 }
 
 .etamin, .via-zh {
