@@ -135,16 +135,6 @@ let promotionData = {
             id: 6,
             framesrc: './promo/4.html',
             duration: 10000
-        },
-        {
-            id: 7,
-            framesrc: './promo/5.html',
-            duration: 10000
-        },
-        {
-            id: 8,
-            framesrc: './promo/6.html',
-            duration: 10000
         }
     ],
     special: [{
