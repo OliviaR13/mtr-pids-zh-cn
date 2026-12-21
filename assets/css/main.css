@@ -196,10 +196,10 @@ b {
 
 .etamin.etamin-status {
     display: inline-block;
-    font-size: 0.68em;
+    font-size: 0.58em;
     line-height: 1;
     vertical-align: middle;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
 }
 
 .eta.eta-lrt .etamin.etamin-status {
