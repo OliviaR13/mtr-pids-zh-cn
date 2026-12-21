@@ -32,6 +32,7 @@ function updateData() {
     for (paxLoad of paxLoadEntry) {
         let elem = document.createElement("div");
         elem.classList.add("pax-child");
+        elem.style.setProperty('--i', car - 1);
 
         if (car == 1) {
             elem.classList.add("head");
@@ -46,6 +47,23 @@ function updateData() {
         document.querySelector('#pax').appendChild(elem);
         car++;
     }
+}
+
+/* 等待所有车厢图片解码完成（及字体就绪），避免数字先出现、车厢后渲染 */
+function whenAssetsReady(timeoutMs = 2000) {
+    const imgs = Array.from(document.querySelectorAll('#pax img'));
+    const imgPromises = imgs.map(img =>
+        (img.decode ? img.decode() : Promise.resolve()).catch(() => {})
+    );
+    const fontPromise = document.fonts && document.fonts.ready
+        ? document.fonts.ready.catch(() => {})
+        : Promise.resolve();
+    const timeout = new Promise(resolve => setTimeout(resolve, timeoutMs));
+    return Promise.race([Promise.all([...imgPromises, fontPromise]), timeout]);
+}
+
+function reveal() {
+    requestAnimationFrame(() => document.body.classList.add('ready'));
 }
 
 function showEmptyState() {
@@ -63,10 +81,12 @@ window.onload = () => {
     let errorMsg = parseQuery();
     if (errorMsg.length > 0 || !paxData.trim()) {
         showEmptyState();
+        reveal();
         return;
     }
 
     updateData();
+    whenAssetsReady().then(reveal);
 }
 
 /* You know, let's not over complicate things. */

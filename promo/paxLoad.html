@@ -93,6 +93,55 @@
         white-space: nowrap;
     }
 
+    /* 资源就绪前整体隐藏，就绪后依次入场：标题淡入 → 车厢逐节上升淡入 */
+    #content {
+        opacity: 0;
+        transition: opacity 0.3s ease-out;
+    }
+
+    body.ready #content {
+        opacity: 1;
+    }
+
+    .header-zh,
+    .header-en,
+    .pax-child {
+        opacity: 0;
+    }
+
+    body.ready .header-zh,
+    body.ready .header-en {
+        animation: pax-fade-down 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    body.ready .header-en {
+        animation-delay: 0.08s;
+    }
+
+    body.ready .pax-child {
+        animation: pax-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation-delay: calc(0.2s + var(--i, 0) * 0.06s);
+    }
+
+    @keyframes pax-fade-down {
+        from { opacity: 0; transform: translateY(-0.6em); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    @keyframes pax-rise {
+        from { opacity: 0; transform: translateY(1.5rem) scale(0.97); }
+        to   { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        body.ready .header-zh,
+        body.ready .header-en,
+        body.ready .pax-child {
+            animation-duration: 0.01s;
+            animation-delay: 0s;
+        }
+    }
+
     #content {
         width: 100%;
         height: 100%;
