@@ -180,10 +180,19 @@ b {
     font-family: var(--eta-family);
     font-weight: var(--font-weight);
     font-size: var(--eta-font-size);
-    min-width: max-content;
-    width: calc(calc(1vw + 1vh) * 14.5);
+    width: calc(calc(1vw + 1vh) * 16.2);
     text-align: right;
     white-space: nowrap;
+    overflow: visible;
+}
+
+.eta.eta-lrt {
+    width: calc(calc(1vw + 1vh) * 18.8);
+}
+
+.etamin.etamin-status {
+    font-size: 0.52em;
+    letter-spacing: -0.015em;
 }
 
 .etamin, .via-zh {
@@ -215,9 +224,19 @@ b {
     color: #ffffff;
 }
 
-.status-cars {
-    background-color: #0f172a;
-    color: #ffffff;
+.lrt-cars-icon {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-right: 0.22em;
+    color: var(--mtr-blue, #002b54);
+    transform: translateY(-0.06em);
+}
+
+.lrt-cars-icon svg {
+    height: 0.34em;
+    width: auto;
+    display: block;
 }
 
 .status-special {
