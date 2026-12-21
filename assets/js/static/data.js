@@ -108,7 +108,7 @@ let promotionData = {
         {
             id: 1,
             framesrc: './promo/paxLoad.html',
-            duration: 10000,
+            duration: 20000,
             isPaxLoad: true
         },
         {
