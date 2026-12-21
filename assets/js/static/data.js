@@ -161,6 +161,46 @@ let promotionData = {
             queryString: '?zh=請勿靠近閘門&en=Please stand back from the platform gates'
         },
         {
+            id: "ALIGHT_FIRST",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=請讓乘客先下車&en=Please let passengers alight first'
+        },
+        {
+            id: "MIND_GAP",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=小心空隙&en=Please mind the gap'
+        },
+        {
+            id: "NO_RUSH",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=請勿衝上衝落&en=Do not rush on or off the train'
+        },
+        {
+            id: "PRIORITY_SEATS",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=請讓座予有需要人士&en=Please offer seats to those in need'
+        },
+        {
+            id: "DELAY",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=列車服務延誤，請留意廣播&en=Train service delayed. Please listen to announcements'
+        },
+        {
+            id: "LAST_TRAIN",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=尾班車&en=Last train'
+        },
+        {
+            id: "NOT_IN_SERVICE",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=此列車不載客&en=This train is not in service'
+        },
+        {
+            id: "NO_SMOKING",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=月台範圍內嚴禁吸煙&en=No smoking on the platform'
+        },
+        {
             id: "HUH_TML",
             framesrc: './promo/HUH_TML.html',
             queryString: ''
