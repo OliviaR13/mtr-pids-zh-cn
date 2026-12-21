@@ -63,7 +63,7 @@ function applyDepartingTransition(entries, feedContext, isFreshFetch) {
     if (!entries.some((e) => e.route?.isLRT) && !feedContext.startsWith("LR")) {
         if (isFreshFetch && prevHeavyRailEntries.length > 0) {
             for (const prev of prevHeavyRailEntries) {
-                if (prev.ttnt <= 1 && !prev.isDeparture && !hasCloseMatch(entries, prev)) {
+                if (prev.ttnt === 1 && !prev.isDeparture && !hasCloseMatch(entries, prev)) {
                     const key = getEntryKey(prev);
                     if (!departingHolds.has(key)) {
                         const held = new ArrivalEntry(
