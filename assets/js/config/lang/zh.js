@@ -52,6 +52,7 @@ const LANG = {
                     STANDBACK_APG: "请勿靠近闸门",
                     HUH_TML: "旧红磡站屯马线换乘显示",
                     WELCOME_MTR: "欢迎乘搭港铁",
+                    PAX_LOAD: "车厢拥挤度",
                     EMERGENCY: "严重事故"
                 },
                 mode: {

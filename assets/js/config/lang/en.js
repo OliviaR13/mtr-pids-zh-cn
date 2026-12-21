@@ -51,6 +51,7 @@ const LANG = {
                     STANDBACK_APG: "Stand back from the platform gates",
                     HUH_TML: "Old Hung Hum WRL Platform",
                     WELCOME_MTR: "Welcome to the MTR",
+                    PAX_LOAD: "Train Car Loading",
                     EMERGENCY: "Emergency"
                 },
                 mode: {

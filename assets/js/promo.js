@@ -87,7 +87,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
     
     document.querySelector("#promo").classList.remove("fullscreen");
 
-    if (SETTINGS.adhoc != "NONE") {
+    if (SETTINGS.adhoc != "NONE" && !nextPromoCycle.isPaxLoad) {
         let fullURL = nextPromoCycle.framesrc + nextPromoCycle.queryString;
         let needRefreshPromoSrc = false;
         $('#promo').show();
@@ -108,19 +108,20 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility) {
     }
 
     if (nextPromoCycle.isPaxLoad) {
-        let paxArray = []
-        if (etaData[0]?.paxLoad?.length > 1) {
-            for (let pax of etaData[0].paxLoad) {
+        let paxArray = [];
+        const paxEntry = etaData.find(e => e?.paxLoad?.length > 1);
+        if (paxEntry) {
+            for (let pax of paxEntry.paxLoad) {
                 paxArray.push(pax.availability);
             }
-            let firstClassCar = etaData[0].firstClassCar ? etaData[0].firstClassCar : 0;
+            let firstClassCar = paxEntry.firstClassCar ? paxEntry.firstClassCar : 0;
 
             let curURL = $(`.promo-${nextPromoCycle.id}`).attr("src");
-            let fullURL = `${nextPromoCycle.framesrc}?data=${paxArray.join(",")}&firstClass=${firstClassCar}`
+            let fullURL = `${nextPromoCycle.framesrc}?data=${paxArray.join(",")}&firstClass=${firstClassCar}`;
             if (curURL == fullURL) return;
 
             $(`.promo-${nextPromoCycle.id}`).attr("src", fullURL);
-        } else {
+        } else if (SETTINGS.adhoc == "NONE") {
             cycle();
             onCycle();
             needRerender = true;

@@ -168,6 +168,12 @@ let promotionData = {
             queryString: ''
         },
         {
+            id: "PAX_LOAD",
+            framesrc: './promo/paxLoad.html',
+            queryString: '',
+            isPaxLoad: true
+        },
+        {
             id: "EMERGENCY",
             framesrc: './promo/emergency.html',
             queryString: '',
