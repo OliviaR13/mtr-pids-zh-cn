@@ -178,7 +178,7 @@ let promotionData = {
         {
             id: "WET_FLOOR",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=上落車時請小心月台濕滑&en=Please beware of the wet floor when boarding and alighting'
+            queryString: '?zh=請小心月台濕滑&en=Please beware of the wet floor'
         },
         {
             id: "HUH_TML",

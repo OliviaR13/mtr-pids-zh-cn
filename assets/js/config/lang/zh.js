@@ -53,7 +53,7 @@ const LANG = {
                     ALIGHT_FIRST: "请先让乘客落车",
                     MIND_GAP: "请小心月台空隙",
                     WAIT_YELLOW_LINE: "请在黄线后面等候",
-                    WET_FLOOR: "上落车时请小心月台湿滑",
+                    WET_FLOOR: "请小心月台湿滑",
                     HUH_TML: "旧红磡站屯马线换乘显示",
                     WELCOME_MTR: "欢迎乘搭港铁",
                     PAX_LOAD: "车厢拥挤度",
