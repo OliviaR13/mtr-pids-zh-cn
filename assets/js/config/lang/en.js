@@ -53,7 +53,7 @@ const LANG = {
                     MIND_GAP: "Mind the gap",
                     WAIT_YELLOW_LINE: "Wait behind the yellow line",
                     WET_FLOOR: "Beware of the wet floor",
-                    ARRIVING: "Train arriving",
+                    ARRIVING: "Arriving",
                     TERMINATING: "Terminating train (first train's destination)",
                     HUH_TML: "Old Hung Hum WRL Platform",
                     WELCOME_MTR: "Welcome to the MTR",

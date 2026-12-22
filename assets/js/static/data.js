@@ -183,7 +183,8 @@ let promotionData = {
         {
             id: "ARRIVING",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=列車即將到達&en='
+            // TODO: 鐵路願景實拍英文未確認，暫留空
+            queryString: '?zh=即將抵達&en='
         },
         {
             id: "TERMINATING",
