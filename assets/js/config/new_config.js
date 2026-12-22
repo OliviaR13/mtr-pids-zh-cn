@@ -102,9 +102,11 @@ const app = createApp({
 
             const newlySelectedStation = getStation(stationReference.value);
 
-            // Prevent direction from defaulting to the same station we're in
-            if (route.directionInfo[0] == newlySelectedStation.initials && directionReference.value == 'UP') directionReference.value = "DOWN";
-            if (route.directionInfo[1] == newlySelectedStation.initials && directionReference.value == 'DOWN') directionReference.value = "UP";
+            // Prevent direction from defaulting to the same station we're in (including branched termini like POA;LHP)
+            const upTermini = (route.directionInfo[0] ?? "").split(";");
+            const downTermini = (route.directionInfo[1] ?? "").split(";");
+            if (upTermini.includes(newlySelectedStation.initials) && directionReference.value == 'UP') directionReference.value = "DOWN";
+            if (downTermini.includes(newlySelectedStation.initials) && directionReference.value == 'DOWN') directionReference.value = "UP";
             notifyConfigChanged();
         });
 

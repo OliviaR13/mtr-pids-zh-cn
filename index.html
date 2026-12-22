@@ -167,7 +167,7 @@
                                     <tr v-for="(arrival, idx) in API.customArrivalData" :key="idx">
                                         <td><input type="text" autocomplete="off" :id="`destination-${idx}`" v-model="arrival.dest"></td>
                                         <td><input type="text" size="1" autocomplete="off" :id="`platform-${idx}`" v-model="arrival.plat"></td>
-                                        <td><input type="number" size="2" min="0" :max="idx == 0 ? 19 : 99" autocomplete="off" :id="`ttnt-${idx}`" v-model="arrival.ttnt"></td>
+                                        <td><input type="number" size="2" min="0" max="99" autocomplete="off" :id="`ttnt-${idx}`" v-model="arrival.ttnt"></td>
                                     </tr>
                                 </tbody>
                             </table>

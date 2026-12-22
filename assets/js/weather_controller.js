@@ -17,16 +17,22 @@ export async function fetchWeatherData() {
         let rhrreadData = await rhrread.json();
         let warningData = await warning.json();
 
-        let avgTemp = 0;
-        for (const place of rhrreadData.temperature.data) {
-            avgTemp = avgTemp + parseInt(place.value);
+        const tempList = Array.isArray(rhrreadData?.temperature?.data) ? rhrreadData.temperature.data : [];
+        const hkoStation = tempList.find(place => place?.place === "Hong Kong Observatory" && Number.isFinite(Number(place.value)));
+        let refTemp = null;
+        if (hkoStation) {
+            refTemp = Number(hkoStation.value);
+        } else {
+            const validTemps = tempList.map(p => Number(p?.value)).filter(Number.isFinite);
+            if (validTemps.length > 0) {
+                refTemp = validTemps.reduce((sum, v) => sum + v, 0) / validTemps.length;
+            }
         }
-        avgTemp /= rhrreadData.temperature.data.length;
 
         return {
             rhrread: rhrreadData,
             warning: warningData,
-            avgTemp: avgTemp
+            avgTemp: refTemp
         }
     } catch (err) {
         return null;

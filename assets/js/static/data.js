@@ -35,6 +35,8 @@ class ArrivalEntry {
     isSpecial;
     remark;
     direction;
+    hasExplicitArrival;
+    isImminentStatus;
     constructor(dest, ttnt, absTime, route, platformNumber, isLRT, isDeparture, paxLoad, firstClass, via, meta = {}) {
         this.dest = dest;
         this.ttnt = ttnt;
@@ -52,6 +54,8 @@ class ArrivalEntry {
         this.isSpecial = Boolean(meta.isSpecial);
         this.remark = meta.remark ?? "";
         this.direction = meta.direction ?? null;
+        this.hasExplicitArrival = Boolean(meta.hasExplicitArrival);
+        this.isImminentStatus = Boolean(meta.isImminentStatus);
     }
 }
 
@@ -445,7 +449,7 @@ const StationList = new Map([
     ['TAP', new Station("TAP", "大埔墟|Tai Po Market", [])],
     ['TWO', new Station("TWO", "太和|Tai Wo", [])],
     ['FAN', new Station("FAN", "粉嶺|Fanling", [])],
-    ['SHS', new Station("SHS", "上水|Sheung Shui")],
+    ['SHS', new Station("SHS", "上水|Sheung Shui", [])],
     ['LOW', new Station("LOW", "羅湖|Lo Wu", [])],
     ['LMC', new Station("LMC", "落馬洲|Lok Ma Chau", [])],
 
