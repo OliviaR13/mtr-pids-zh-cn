@@ -55,6 +55,8 @@ const LANG = {
                     WET_FLOOR: "Beware of the wet floor",
                     ARRIVING: "Arriving",
                     TERMINATING: "Terminating train (first train's destination)",
+                    TRANSFER_TKO: "Transfer at Tseung Kwan O (to LOHAS Park)",
+                    NEXT_DEPART: "Next train departs in X min (Disneyland Resort Line)",
                     HUH_TML: "Old Hung Hum WRL Platform",
                     WELCOME_MTR: "Welcome to the MTR",
                     PAX_LOAD: "Train Car Loading",

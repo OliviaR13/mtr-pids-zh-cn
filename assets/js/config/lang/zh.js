@@ -56,6 +56,8 @@ const LANG = {
                     WET_FLOOR: "请小心月台湿滑",
                     ARRIVING: "即将抵达",
                     TERMINATING: "本班列车终点站（取首班车目的地）",
+                    TRANSFER_TKO: "往康城乘客请在将军澳站转车",
+                    NEXT_DEPART: "下一班列车将于X分钟后开出（迪士尼线）",
                     HUH_TML: "旧红磡站屯马线换乘显示",
                     WELCOME_MTR: "欢迎乘搭港铁",
                     PAX_LOAD: "车厢拥挤度",

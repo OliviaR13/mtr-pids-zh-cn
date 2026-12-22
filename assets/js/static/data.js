@@ -193,6 +193,19 @@ let promotionData = {
             dynamic: 'terminating'
         },
         {
+            id: "TRANSFER_TKO",
+            framesrc: './promo/custom_msg.html',
+            // TODO: 官方屏幕原句及英文未确认，此为依据广播与描述的转述，英文暂留空
+            queryString: '?zh=往康城乘客請在將軍澳站轉車&en='
+        },
+        {
+            id: "NEXT_DEPART",
+            framesrc: './promo/custom_msg.html',
+            // 迪士尼綫格式；英文原句未确认，暂留空
+            queryString: '',
+            dynamic: 'nextDepart'
+        },
+        {
             id: "HUH_TML",
             framesrc: './promo/HUH_TML.html',
             queryString: ''

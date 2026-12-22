@@ -28,8 +28,14 @@ function selectPaxEntry(etaData) {
     return validPaxEntries[0];
 }
 
-/* 带 dynamic 的提示按首班车资料生成文字（目前仅「本班列车将以…为终点站」） */
+/* 带 dynamic 的提示按首班车资料生成文字（终点站提示、下一班开出分钟数） */
 function resolveDynamicPromo(promo, etaData) {
+    if (promo?.dynamic === 'nextDepart') {
+        const first = etaData?.[0];
+        if (!first) return promo;
+        const m = Math.max(1, parseInt(first.ttnt, 10) || 1);
+        return { ...promo, queryString: `?${new URLSearchParams({ zh: `下一班列車將於${m}分鐘後開出`, en: '' }).toString()}` };
+    }
     if (promo?.dynamic !== 'terminating') return promo;
     const [zh, en] = String(etaData?.[0]?.dest ?? '').split('|');
     if (!zh) return promo;
