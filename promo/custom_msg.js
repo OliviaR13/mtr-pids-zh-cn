@@ -20,23 +20,30 @@ function processData() {
         if (currentLanguage == "EN") {
             currentLanguage = "ZH"
             document.querySelector('.header-zh').style.visibility = 'visible';
-            document.querySelector('.header-en').style.visibility = 'none';
+            document.querySelector('.header-en').style.visibility = 'hidden';
         } else {
             currentLanguage = "EN"
             document.querySelector('.header-en').style.visibility = 'visible';
-            document.querySelector('.header-zh').style.visibility = 'none';
+            document.querySelector('.header-zh').style.visibility = 'hidden';
         }
 
         setTimeout(processData, langSwitchTick * 1000)
     }
 
-    document.querySelector('.header-zh').textContent = data.zh ?? '';
-    document.querySelector('.header-en').textContent = data.en ?? '';
+    const zhEl = document.querySelector('.header-zh');
+    const enEl = document.querySelector('.header-en');
+    zhEl.textContent = data.zh ?? '';
+    enEl.textContent = data.en ?? '';
+    enEl.style.display = data.en ? '' : 'none';
     fitToViewport();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitToViewport);
+    }
 }
 
 /* 文字过长时整体等比缩小，保证不被顶栏/下方到站信息遮挡 */
 function fitToViewport() {
+    if (window.innerHeight <= 0) return;
     const content = document.querySelector('#content');
     const maxHeight = window.innerHeight * 0.9;
     let scale = 1;
