@@ -89,11 +89,11 @@ function drawUI(etaData) {
             return;
         }
         
-        let pidsOverrideData = entry.via ? PIDS_OVERRIDE_DATA[SETTINGS.route]?.[SETTINGS.station] ?? PIDS_OVERRIDE_DATA[SETTINGS.route].default : null;
+        let pidsOverrideData = entry.via === "RAC" ? (PIDS_OVERRIDE_DATA[SETTINGS.route]?.[SETTINGS.station] ?? PIDS_OVERRIDE_DATA[SETTINGS.route]?.default) : null;
         let fullDestinationName = specialCaseDestination(entry.dest);
 
         let destinationName;
-        if(entry.via) {
+        if(pidsOverrideData) {
             let newDestinationName = switchLang(fullDestinationName);
             destinationName = `${newDestinationName}<span class="${pidsOverrideData?.viaSmall && Chinese.test(newDestinationName) ? "via-zh" : ""}">${switchLang(pidsOverrideData.via)}</span>${switchLang(pidsOverrideData.name)}`;
         } else {
@@ -106,15 +106,21 @@ function drawUI(etaData) {
         if (SETTINGS.displayMode == DisplayMode.NT4_CT) {
             time = getETAtime(entry.ttnt, entry.absTime, entry.isDeparture);
         } else {
-            time = getETAmin(entry.ttnt, entry.isDeparture);
+            const isLrtImminent = entry.route.isLRT && (entry.isImminentStatus || entry.ttnt == 0);
+            const isHrImminent = !entry.route.isLRT && (entry.ttnt == 0 || entry.ttnt == 1);
 
-            if(entry.ttnt == 0) {
-                timetext = entry.route.isLRT
-                    ? (entry.isDeparture ? "正在離開|Departing" : "即將抵達|Arriving")
-                    : "正在離開|Departing";
-            } else if(entry.ttnt == 1) {
+            if (isLrtImminent) {
+                time = "";
                 timetext = entry.isDeparture ? "正在離開|Departing" : "即將抵達|Arriving";
+            } else if (isHrImminent) {
+                time = "";
+                if (entry.ttnt == 0) {
+                    timetext = "正在離開|Departing";
+                } else {
+                    timetext = entry.isDeparture ? "正在離開|Departing" : "即將抵達|Arriving";
+                }
             } else {
+                time = getETAmin(entry.ttnt, entry.isDeparture);
                 timetext = "分鐘|min";
             }
         }
@@ -192,22 +198,27 @@ function adjustLayoutSize() {
         $("#check-content").css("font-weight", $(this).css("font-weight"));
         
         let resultWidth = $('#check-content').outerWidth(true);
-        
-        if (resultWidth > tdWidth) {
+        const $destName = $(this).find(".destination-name");
+
+        if (resultWidth > tdWidth && tdWidth > 0) {
             percentW = (tdWidth / resultWidth);
 
             if(isMarquee) {
-                $(this).find(".destination-name").addClass("marquee");
+                $destName.addClass("marquee");
             } else {
+                $destName.removeClass("marquee").css("transform", "");
                 $(this).css("font-size", `${ogSize * (percentW)}px`);
             }
         } else {
-            $(this).removeClass("marquee");
+            $destName.removeClass("marquee").css("transform", "");
             $(this).css("font-size", `${ogSize}px`);   
         }
     });
 
     if(document.querySelectorAll(".marquee").length > 0) {
+        if (marquee.startScroll < 0) {
+            marquee.startScroll = Date.now();
+        }
         if(animFrame == null) {
             animFrame = requestAnimationFrame(startMarqueeLoop);
         }
@@ -225,8 +236,11 @@ const marquee = {
 }
 
 function startMarqueeLoop() {
-    let endScroll = marquee.startScroll + MARQUEE_SCROLL_TIME;
-    let scrollProgress = (Date.now() - marquee.startScroll) / (endScroll - marquee.startScroll);
+    if (marquee.startScroll < 0) {
+        marquee.startScroll = Date.now();
+    }
+    const elapsed = (Date.now() - marquee.startScroll) % MARQUEE_SCROLL_TIME;
+    const scrollProgress = elapsed / MARQUEE_SCROLL_TIME;
 
     marquee.progress = scrollProgress * 105; // +5 for padding
     let translationPercentage = (-marquee.progress * 2) + 100;
@@ -238,26 +252,26 @@ function startMarqueeLoop() {
 }
 
 function getETAmin(eta, departure) {
-    if (eta == 0 || eta == 1) {
-        return "";
-    }
     // MTR PIDS clamp eta at 99
     if(eta > 99) return "99";
-    return eta;
+    return String(eta);
 }
 
 function getETAtime(ttnt, absTime, departure) {
-    let arrivalDate = absTime ?? new Date(Date.now() + (ttnt * 1000 * 60));
-    return arrivalDate.toLocaleTimeString('en-US', { 
+    let arrivalDate = (absTime instanceof Date && !isNaN(absTime.getTime()))
+        ? absTime
+        : new Date(Date.now() + (ttnt * 1000 * 60));
+    return arrivalDate.toLocaleTimeString('en-GB', { 
         hour: '2-digit', 
         minute: '2-digit', 
-        hour12: false
+        hourCycle: 'h23',
+        timeZone: 'Asia/Hong_Kong'
     });
 }
 
 function isArrivalEntryValid(arrivalEntry) {
-    return arrivalEntry == null || arrivalEntry.plat.length > 0 && arrivalEntry.dest.length > 0 && !isNaN(parseInt(arrivalEntry.ttnt))
-    && (arrivalEntry.dest != "不載客列車|Not in Service" || parseInt(arrivalEntry.ttnt) <= 1);
+    return arrivalEntry == null || String(arrivalEntry.plat ?? "").length > 0 && String(arrivalEntry.dest ?? "").length > 0 && !isNaN(parseInt(arrivalEntry.ttnt, 10))
+    && (arrivalEntry.dest != "不載客列車|Not in Service" || parseInt(arrivalEntry.ttnt, 10) <= 1);
 }
 
 function switchLang(str) {
@@ -294,7 +308,6 @@ function setupDebugKeybind() {
         /* G key */
         if (e.which == 71 && SETTINGS.debugMode) {
             PROMO.cycle();
-            PROMO.draw([], cycleLanguage, (newVisibility) => arrivalVisibility = newVisibility);
             cycleLanguage();
             drawUI([]);
         }

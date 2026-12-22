@@ -73,6 +73,12 @@ function cycle() {
         return;
     }
 
+    if (SETTINGS.displayMode == DisplayMode.NT4 || SETTINGS.displayMode == DisplayMode.NT4_CT) {
+        shouldShowTtnt = true;
+        nextPromoSwap = Date.now() + 10000;
+        return;
+    }
+
     if (!shouldShowTtnt) {
         shouldShowTtnt = true;
         nextPromoSwap = Date.now() + 10000;
@@ -81,20 +87,13 @@ function cycle() {
         }
     } else {
         shouldShowTtnt = false;
-        if (isPaxNt4) {
-            const paxIndex = promotionData.cycle.findIndex(e => e.isPaxLoad);
-            currentPromoScreen = paxIndex >= 0 ? paxIndex : 0;
-            const paxPromo = getPaxLoadPromo();
-            nextPromoSwap = Date.now() + paxPromo.duration;
+        if (currentPromoScreen + 1 < promotionData.cycle.length) {
+            currentPromoScreen++;
         } else {
-            if (currentPromoScreen + 1 < promotionData.cycle.length) {
-                currentPromoScreen++;
-            } else {
-                currentPromoScreen = 0;
-            }
-            let nextPromo = promotionData.cycle[currentPromoScreen];
-            nextPromoSwap = Date.now() + nextPromo.duration;
+            currentPromoScreen = 0;
         }
+        let nextPromo = promotionData.cycle[currentPromoScreen];
+        nextPromoSwap = Date.now() + nextPromo.duration;
     }
 }
 
@@ -105,6 +104,8 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
         }
     };
 
+    const isNt4Mode = SETTINGS.displayMode == DisplayMode.NT4 || SETTINGS.displayMode == DisplayMode.NT4_CT;
+
     if (lastDisplayMode !== SETTINGS.displayMode) {
         lastDisplayMode = SETTINGS.displayMode;
         if (SETTINGS.displayMode == DisplayMode.PAX_NT4) {
@@ -114,6 +115,10 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
             paxPhase = 0;
             nextPromoSwap = Date.now() + getPaxLoadPromo().duration;
             splitPaxDir = 'UP';
+        } else if (isNt4Mode) {
+            shouldShowTtnt = true;
+            nextPromoSwap = Date.now() + 10000;
+            languageCounter = 0;
         }
     }
 
@@ -123,32 +128,38 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
         cycle();
         onCycle();
     }
-    const paxTerminating = isPaxNt4 && paxPhase === 2;
-    let nextPromoCycle = paxTerminating ? getTerminatingPromo(etaData) : isPaxNt4 ? getPaxLoadPromo() : resolveDynamicPromo(promotionData.cycle[currentPromoScreen], etaData);
+    let nextPromoCycle = (isPaxNt4 && paxPhase === 2)
+        ? getTerminatingPromo(etaData)
+        : isPaxNt4
+            ? getPaxLoadPromo()
+            : resolveDynamicPromo(promotionData.cycle[currentPromoScreen], etaData);
     let needRerender = false;
     if (Date.now() >= nextPromoSwap) {
         languageCounter++;
         cycle();
         onCycle();
-        
-        if(languageCounter >= 2) {
+
+        const langThreshold = isNt4Mode ? 1 : 2;
+        if (languageCounter >= langThreshold) {
             cycleLanguage();
             languageCounter = 0;
         }
-        
+
         needRerender = true;
     }
 
-    if ((SETTINGS.displayMode == DisplayMode.NT4 || SETTINGS.displayMode == DisplayMode.NT4_CT) && SETTINGS.adhoc == "NONE") {
+    const hasServiceAlert = etaData.length === 0 && etaData.meta && (etaData.meta.status == 0 || etaData.meta.endService);
+
+    if ((isNt4Mode || (hasServiceAlert && SETTINGS.displayMode != DisplayMode.AD)) && SETTINGS.adhoc == "NONE") {
         setArrivalVisibility([true, true, true, true]);
         notifyFeatured(null);
         $('#promo').hide();
         return;
     }
-    
+
     $('#promo').show();
-    
-    let firstTrainTooLong = SETTINGS.debugMode ? false : etaData.length == 0 || etaData[0].ttnt > 20; // 4 row ttnt not displayed if first train over 20min
+
+    let firstTrainTooLong = SETTINGS.debugMode ? false : etaData.length == 0 || etaData[0].ttnt > SETTINGS.firstTrainCutoff;
 
     if (shouldShowTtnt && (SETTINGS.displayMode == DisplayMode.AD || SETTINGS.displayMode == DisplayMode.ADNT1 || (!isPaxNt4 && firstTrainTooLong))) {
         // Skip 4 row arrival
@@ -178,15 +189,18 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     }
 
     const showingTtnt4 = shouldShowTtnt && SETTINGS.adhoc == "NONE";
-    // 仅在首班车即将到站时轮播的提示，其余时间跳过
+    // 仅在首班车即将到站时轮播的提示，其余时间跳过（加有界步数防止无限循环）
     if (!showingTtnt4 && SETTINGS.adhoc == "NONE" && !isPaxNt4 && nextPromoCycle.onlyWhenImminent) {
-        const first = etaData[0];
-        const imminent = SETTINGS.debugMode || (first && first.ttnt <= 1 && (nextPromoCycle.dynamic !== 'terminating' || Boolean(findValidDestEntry(etaData))));
-        if (!imminent) {
-            cycle();
+        let guard = 0;
+        while (!shouldShowTtnt && nextPromoCycle.onlyWhenImminent && guard < promotionData.cycle.length) {
+            const first = etaData[0];
+            const imminent = SETTINGS.debugMode || (first && first.ttnt <= 1 && (nextPromoCycle.dynamic !== 'terminating' || Boolean(findValidDestEntry(etaData))));
+            if (imminent) break;
+            currentPromoScreen = (currentPromoScreen + 1) % promotionData.cycle.length;
+            nextPromoCycle = resolveDynamicPromo(promotionData.cycle[currentPromoScreen], etaData);
+            nextPromoSwap = Date.now() + nextPromoCycle.duration;
             onCycle();
-            draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeaturedEntry);
-            return;
+            guard++;
         }
     }
     if (showingTtnt4) {

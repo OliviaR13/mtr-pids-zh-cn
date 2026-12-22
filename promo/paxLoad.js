@@ -29,7 +29,11 @@ function updateData() {
     // $("#pax").empty();
 
     let car = 1;
-    for (paxLoad of paxLoadEntry) {
+    for (let rawLoad of paxLoadEntry) {
+        const normalized = String(rawLoad ?? "").trim().toUpperCase();
+        const paxLoad = (normalized === PaxLoad.Low || normalized === PaxLoad.Medium || normalized === PaxLoad.High)
+            ? normalized
+            : PaxLoad.Low;
         let elem = document.createElement("div");
         elem.classList.add("pax-child");
         elem.style.setProperty('--i', car - 1);
