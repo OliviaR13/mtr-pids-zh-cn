@@ -35,7 +35,6 @@ class ArrivalEntry {
     isSpecial;
     remark;
     direction;
-    hasExplicitArrival;
     isImminentStatus;
     constructor(dest, ttnt, absTime, route, platformNumber, isLRT, isDeparture, paxLoad, firstClass, via, meta = {}) {
         this.dest = dest;
@@ -54,7 +53,6 @@ class ArrivalEntry {
         this.isSpecial = Boolean(meta.isSpecial);
         this.remark = meta.remark ?? "";
         this.direction = meta.direction ?? null;
-        this.hasExplicitArrival = Boolean(meta.hasExplicitArrival);
         this.isImminentStatus = Boolean(meta.isImminentStatus);
     }
 }

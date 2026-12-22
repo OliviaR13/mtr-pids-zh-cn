@@ -171,7 +171,6 @@ function processHeavyRailData(data, route, stn, direction) {
         }
 
         let isDeparture = isTermini;
-        let hasExplicitArrival = false;
         let routeData = RouteList[route];
         let arrTime = parseMtrDateTime(entry.time);
 
@@ -195,7 +194,6 @@ function processHeavyRailData(data, route, stn, direction) {
         const timeType = typeof rawTimeType === "string" ? rawTimeType.trim().toUpperCase() : "";
         if (timeType == "A") {
             isDeparture = false;
-            hasExplicitArrival = true;
         } else if (timeType == "D") {
             isDeparture = true;
         }
@@ -221,8 +219,7 @@ function processHeavyRailData(data, route, stn, direction) {
             {
                 isDelay,
                 source: entry.source ?? null,
-                direction: entryDirection,
-                hasExplicitArrival
+                direction: entryDirection
             }
         );
         finalData.push(arrivalEntry);

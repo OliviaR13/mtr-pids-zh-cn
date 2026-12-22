@@ -115,7 +115,7 @@ function drawUI(etaData) {
             } else if (isHrImminent) {
                 time = "";
                 if (entry.ttnt == 0) {
-                    timetext = entry.hasExplicitArrival ? "即將抵達|Arriving" : "正在離開|Departing";
+                    timetext = "正在離開|Departing";
                 } else {
                     timetext = entry.isDeparture ? "正在離開|Departing" : "即將抵達|Arriving";
                 }
