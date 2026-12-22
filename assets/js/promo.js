@@ -93,7 +93,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     }
 
     const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
-    let nextPromoCycle = isPaxNt4 ? getPaxLoadPromo() : promotionData.cycle[currentPromoScreen];
+    let nextPromoCycle = isPaxNt4 ? getPaxLoadPromo() : resolveDynamicPromo(promotionData.cycle[currentPromoScreen], etaData);
     let needRerender = false;
     if (Date.now() >= nextPromoSwap) {
         languageCounter++;
@@ -141,6 +141,17 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     }
 
     const showingTtnt4 = shouldShowTtnt && SETTINGS.adhoc == "NONE";
+    // 仅在首班车即将到站时轮播的提示，其余时间跳过
+    if (!showingTtnt4 && SETTINGS.adhoc == "NONE" && !isPaxNt4 && nextPromoCycle.onlyWhenImminent) {
+        const first = etaData[0];
+        const imminent = SETTINGS.debugMode || (first && first.ttnt <= 1 && (nextPromoCycle.dynamic !== 'terminating' || String(first.dest ?? '').length > 0));
+        if (!imminent) {
+            cycle();
+            onCycle();
+            draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeaturedEntry);
+            return;
+        }
+    }
     if (showingTtnt4) {
         setArrivalVisibility([true, true, true, true]);
         notifyFeatured(null);
@@ -161,7 +172,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     
     document.querySelector("#promo").classList.remove("fullscreen");
 
-    if (SETTINGS.adhoc != "NONE" && !nextPromoCycle.isPaxLoad) {
+    if ((SETTINGS.adhoc != "NONE" || nextPromoCycle.queryString !== undefined) && !nextPromoCycle.isPaxLoad && !showingTtnt4) {
         let fullURL = nextPromoCycle.framesrc + nextPromoCycle.queryString;
         let needRefreshPromoSrc = false;
         $('#promo').show();
@@ -218,7 +229,7 @@ function setup() {
     for (const cate in promotionData) {
         for (const promo of promotionData[cate]) {
             if (promo.framesrc != null) {
-                $('#promo').append(`<iframe style="display:none" class="promo-${promo.id} centeredItem" src=${promo.framesrc}></iframe>`);
+                $('#promo').append(`<iframe style="display:none" class="promo-${promo.id} centeredItem" src="${promo.framesrc}${promo.queryString ?? ''}"></iframe>`);
             }
         }
     }
