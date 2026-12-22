@@ -9,6 +9,8 @@ let shouldShowTtnt = false;
 let languageCounter = 0;
 let lastDisplayMode = null;
 let splitPaxDir = 'UP';
+// 载客资料+下四班车 模式的四相位：0 载客资料 → 1 下四班车 → 2 本班列车终点站 → 3 下四班车
+let paxPhase = 0;
 
 function getPaxLoadPromo() {
     return promotionData.cycle.find(e => e.isPaxLoad) ?? promotionData.cycle[0];
@@ -46,8 +48,25 @@ function resolveDynamicPromo(promo, etaData) {
     return { ...promo, queryString: `?${q.toString()}` };
 }
 
+function getTerminatingPromo(etaData) {
+    const base = promotionData.cycle.find(e => e.dynamic === 'terminating');
+    return resolveDynamicPromo(base, etaData);
+}
+
 function cycle() {
     const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
+
+    if (isPaxNt4) {
+        paxPhase = (paxPhase + 1) % 4;
+        shouldShowTtnt = paxPhase % 2 === 1;
+        if (paxPhase === 1 && SETTINGS.direction === "BOTH_SPLIT") {
+            splitPaxDir = splitPaxDir === 'UP' ? 'DOWN' : 'UP';
+        }
+        nextPromoSwap = Date.now() + (paxPhase === 0 ? getPaxLoadPromo().duration : (paxPhase === 2 ? 8000 : 10000));
+        const paxIndex = promotionData.cycle.findIndex(e => e.isPaxLoad);
+        currentPromoScreen = paxIndex >= 0 ? paxIndex : 0;
+        return;
+    }
 
     if (!shouldShowTtnt) {
         shouldShowTtnt = true;
@@ -87,13 +106,20 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
             const paxIndex = promotionData.cycle.findIndex(e => e.isPaxLoad);
             currentPromoScreen = paxIndex >= 0 ? paxIndex : 0;
             shouldShowTtnt = false;
+            paxPhase = 0;
             nextPromoSwap = Date.now() + getPaxLoadPromo().duration;
             splitPaxDir = 'UP';
         }
     }
 
     const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
-    let nextPromoCycle = isPaxNt4 ? getPaxLoadPromo() : resolveDynamicPromo(promotionData.cycle[currentPromoScreen], etaData);
+    // 载客资料模式第 2 相位：本班列车终点站（无首班车目的地时跳过）
+    if (isPaxNt4 && paxPhase === 2 && SETTINGS.adhoc == "NONE" && !String(etaData?.[0]?.dest ?? '')) {
+        cycle();
+        onCycle();
+    }
+    const paxTerminating = isPaxNt4 && paxPhase === 2;
+    let nextPromoCycle = paxTerminating ? getTerminatingPromo(etaData) : isPaxNt4 ? getPaxLoadPromo() : resolveDynamicPromo(promotionData.cycle[currentPromoScreen], etaData);
     let needRerender = false;
     if (Date.now() >= nextPromoSwap) {
         languageCounter++;
@@ -129,7 +155,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     if (SETTINGS.adhoc != "NONE") {
         nextPromoCycle = resolveDynamicPromo(promotionData.special.filter(e => e.id == SETTINGS.adhoc)[0], etaData);
     } else if (isPaxNt4) {
-        nextPromoCycle = getPaxLoadPromo();
+        nextPromoCycle = paxPhase === 2 ? getTerminatingPromo(etaData) : getPaxLoadPromo();
     }
 
     for (const promo of promotionData.cycle) {
