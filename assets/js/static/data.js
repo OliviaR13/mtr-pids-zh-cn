@@ -140,10 +140,10 @@ let promotionData = {
             duration: 10000
         },
         {
-            // 首班车即将到站时才轮播（鐵路願景中文「即將抵達」；英文取港鐵月台廣播／舊屏「The train is arriving」）
+            // 首班车即将到站时才轮播（鐵路願景狀態欄中文為「即將抵達」，鐵路願景實拍英文未核實暫留空）
             id: "CYC_ARRIVING",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=即將抵達&en=The train is arriving',
+            queryString: '?zh=即將抵達&en=',
             duration: 8000,
             onlyWhenImminent: true
         },
@@ -163,9 +163,10 @@ let promotionData = {
             queryString: null
         },
         {
+            // 屯馬綫車公廟至烏溪沙各站鐵路願景顯示屏實錄：「請勿靠近車門 / Please stand back from the doors」
             id: "STANDBACK_TRAIN",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請勿靠近車門&en=Please stand back from the train doors'
+            queryString: '?zh=請勿靠近車門&en=Please stand back from the doors'
         },
         {
             id: "STANDBACK_PSD",
@@ -184,55 +185,10 @@ let promotionData = {
             queryString: '?zh=請勿靠近閘門&en=Please stand back from the platform gates'
         },
         {
-            id: "ALIGHT_FIRST",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請先讓乘客落車&en=Please let passengers exit first'
-        },
-        {
-            id: "MIND_GAP",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請小心月台空隙&en=Please mind the gap'
-        },
-        {
-            id: "WAIT_YELLOW_LINE",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請在黃綫後面等候&en=Please wait behind the yellow line'
-        },
-        {
-            id: "STAND_YELLOW_LINE",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請勿超越黃綫&en=Please stand behind the yellow line'
-        },
-        {
-            id: "MOVE_INSIDE",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=乘客請盡量行入車廂中間&en=Please move into the centre of the train'
-        },
-        {
-            id: "HOLD_HANDRAIL",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請緊握扶手&en=Please hold the handrail'
-        },
-        {
-            id: "OFFER_SEAT",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=請讓座予長者或有需要人士&en=Please offer your seat to the elderly or those in need'
-        },
-        {
-            id: "NO_EATING_DRINKING",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=入閘後及車廂內嚴禁飲食&en=Eating or drinking is not allowed on trains or in the paid areas of stations'
-        },
-        {
-            id: "WET_FLOOR",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=地面濕滑，請各位小心&en=The floor is wet and slippery, please be careful'
-        },
-        {
             id: "ARRIVING",
             framesrc: './promo/custom_msg.html',
-            // 鐵路願景中文為「即將抵達」，全屏英文參考港鐵月台廣播／舊屏「The train is arriving」
-            queryString: '?zh=即將抵達&en=The train is arriving'
+            // 鐵路願景狀態欄中文為「即將抵達」，實拍英文未核實暫留空
+            queryString: '?zh=即將抵達&en='
         },
         {
             id: "TERMINATING",
@@ -241,25 +197,22 @@ let promotionData = {
             dynamic: 'terminating'
         },
         {
+            // 鐵路願景班次列實錄（實屏顯示於第一行）
             id: "NOT_IN_SERVICE",
             framesrc: './promo/custom_msg.html',
             queryString: '?zh=不載客列車&en=Not in Service'
         },
         {
+            // 鐵路願景班次列實錄（實屏顯示於第一行；舊東鐵 LED 為 -Not Stopping-）
             id: "NON_STOP",
             framesrc: './promo/custom_msg.html',
-            queryString: '?zh=不停站列車即將駛經本站&en=The non-stop train is passing through the station'
-        },
-        {
-            id: "SERVICE_ENDED",
-            framesrc: './promo/custom_msg.html',
-            queryString: '?zh=今日列車服務經已終止&en=Train service for today has ended'
+            queryString: '?zh=不停站列車&en=Non-Stopping'
         },
         {
             id: "TRANSFER_TKO",
             framesrc: './promo/custom_msg.html',
-            // 依據將軍澳綫月台廣播（YouTube 實錄）補全英文
-            queryString: '?zh=往康城乘客請在將軍澳站轉車&en=Passengers for LOHAS Park, please change at Tseung Kwan O'
+            // 舊款將軍澳綫月台屏轉車提示；鐵路願景實拍英文未核實暫留空
+            queryString: '?zh=往康城乘客請在將軍澳站轉車&en='
         },
         {
             id: "NEXT_DEPART",
