@@ -30,6 +30,10 @@ function selectPaxEntry(etaData) {
     return validPaxEntries[0];
 }
 
+function findValidDestEntry(etaData) {
+    return etaData?.find(e => e?.dest && !String(e.dest).includes('不載客')) ?? null;
+}
+
 /* 带 dynamic 的提示按首班车资料生成文字（终点站提示、下一班开出分钟数） */
 function resolveDynamicPromo(promo, etaData) {
     if (promo?.dynamic === 'nextDepart') {
@@ -39,7 +43,8 @@ function resolveDynamicPromo(promo, etaData) {
         return { ...promo, queryString: `?${new URLSearchParams({ zh: `下一班列車將於${m}分鐘後開出`, en: '' }).toString()}` };
     }
     if (promo?.dynamic !== 'terminating') return promo;
-    const [zh, en] = String(etaData?.[0]?.dest ?? '').split('|');
+    const valid = findValidDestEntry(etaData);
+    const [zh, en] = String(valid?.dest ?? '').split('|');
     if (!zh) return promo;
     const q = new URLSearchParams({
         zh: `本班列車將以${zh}為終點站`,
@@ -113,8 +118,8 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     }
 
     const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
-    // 载客资料模式第 2 相位：本班列车终点站（无首班车目的地时跳过）
-    if (isPaxNt4 && paxPhase === 2 && SETTINGS.adhoc == "NONE" && !String(etaData?.[0]?.dest ?? '')) {
+    // 载客资料模式第 2 相位：本班列车终点站（无有效首班车目的地时跳过）
+    if (isPaxNt4 && paxPhase === 2 && SETTINGS.adhoc == "NONE" && !findValidDestEntry(etaData)) {
         cycle();
         onCycle();
     }
@@ -170,7 +175,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     // 仅在首班车即将到站时轮播的提示，其余时间跳过
     if (!showingTtnt4 && SETTINGS.adhoc == "NONE" && !isPaxNt4 && nextPromoCycle.onlyWhenImminent) {
         const first = etaData[0];
-        const imminent = SETTINGS.debugMode || (first && first.ttnt <= 1 && (nextPromoCycle.dynamic !== 'terminating' || String(first.dest ?? '').length > 0));
+        const imminent = SETTINGS.debugMode || (first && first.ttnt <= 1 && (nextPromoCycle.dynamic !== 'terminating' || Boolean(findValidDestEntry(etaData))));
         if (!imminent) {
             cycle();
             onCycle();
