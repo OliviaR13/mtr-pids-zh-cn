@@ -1,4 +1,5 @@
 import SETTINGS from "./static/settings.js";
+import { promotionData } from "./static/data.js";
 
 export const FIRST_TRAIN_CUTOFF_MIN = 0;
 export const FIRST_TRAIN_CUTOFF_MAX = 120;
@@ -27,6 +28,9 @@ function read() {
     for (const key of ["showPlatform", "customArrivalData", "rtHeader", "displayMode",
         "dataSource", "adhoc", "direction", "station", "route"]) {
         if (savedSettings[key] !== undefined) SETTINGS[key] = savedSettings[key];
+    }
+    if (!promotionData.special.some(e => e.id === SETTINGS.adhoc)) {
+        SETTINGS.adhoc = "NONE";
     }
     if (typeof savedSettings.keepScreenOn === 'boolean') {
         SETTINGS.keepScreenOn = savedSettings.keepScreenOn;

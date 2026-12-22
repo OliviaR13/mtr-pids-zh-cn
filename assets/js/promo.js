@@ -158,8 +158,14 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     }
 
     if (SETTINGS.adhoc != "NONE") {
-        nextPromoCycle = resolveDynamicPromo(promotionData.special.filter(e => e.id == SETTINGS.adhoc)[0], etaData);
-    } else if (isPaxNt4) {
+        const adhocPromo = promotionData.special.find(e => e.id == SETTINGS.adhoc);
+        if (adhocPromo) {
+            nextPromoCycle = resolveDynamicPromo(adhocPromo, etaData);
+        } else {
+            SETTINGS.adhoc = "NONE";
+        }
+    }
+    if (SETTINGS.adhoc == "NONE" && isPaxNt4) {
         nextPromoCycle = paxPhase === 2 ? getTerminatingPromo(etaData) : getPaxLoadPromo();
     }
 
