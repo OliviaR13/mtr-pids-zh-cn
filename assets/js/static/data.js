@@ -138,6 +138,23 @@ let promotionData = {
             id: 6,
             framesrc: './promo/4.html',
             duration: 10000
+        },
+        {
+            // 首班车即将到站时才轮播（无英文，待实拍确认）
+            id: "CYC_ARRIVING",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=即將抵達&en=',
+            duration: 8000,
+            onlyWhenImminent: true
+        },
+        {
+            // 首班车即将到站时才轮播；目的地取首班车
+            id: "CYC_TERMINATING",
+            framesrc: './promo/custom_msg.html',
+            queryString: '',
+            dynamic: 'terminating',
+            duration: 8000,
+            onlyWhenImminent: true
         }
     ],
     special: [{
