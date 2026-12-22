@@ -28,25 +28,27 @@ function selectPaxEntry(etaData) {
     return validPaxEntries[0];
 }
 
-/* 列车即将开出时自动显示「请勿靠近车门」；手动选择的特别信息优先 */
+/* 关门提示：真机在车门（及幕门/闸门）即将关闭、播放「请勿靠近车门」广播的几秒内，
+   才暂停宣传画面并显示该提示。这里利用接口的开出时间（精确到秒）在开出前几秒触发。
+   手动选择的特别信息优先。 */
 const AUTO_STANDBACK_ID = "STANDBACK_TRAIN";
-const AUTO_STANDBACK_HOLD_MS = 8000;
+const AUTO_STANDBACK_LEAD_MS = 6000;   // 开出前多少毫秒开始显示
 let autoStandbackUntil = 0;
-
-function isDepartingNow(entry) {
-    if (!entry) return false;
-    if (entry.ttnt === 0) return !(entry.isLRT && !entry.isDeparture);
-    return entry.ttnt === 1 && entry.isDeparture === true;
-}
 
 function getActiveAdhoc(etaData) {
     if (SETTINGS.adhoc != "NONE") return SETTINGS.adhoc;
     if (SETTINGS.displayMode == DisplayMode.NT4 || SETTINGS.displayMode == DisplayMode.NT4_CT) return "NONE";
 
-    if (isDepartingNow(etaData?.[0])) {
-        autoStandbackUntil = Date.now() + AUTO_STANDBACK_HOLD_MS; // 保持一段时间，避免数据刷新造成闪烁
+    const now = Date.now();
+    const first = etaData?.[0];
+    const depart = first && !first.isLRT && first.absTime instanceof Date ? first.absTime.getTime() : NaN;
+    if (!Number.isNaN(depart)) {
+        const remaining = depart - now;
+        if (remaining <= AUTO_STANDBACK_LEAD_MS && remaining > -500) {
+            autoStandbackUntil = depart; // 到开出时刻为止，即使数据随后刷新也不再延长
+        }
     }
-    return Date.now() < autoStandbackUntil ? AUTO_STANDBACK_ID : "NONE";
+    return now < autoStandbackUntil ? AUTO_STANDBACK_ID : "NONE";
 }
 
 function cycle() {
