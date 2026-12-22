@@ -29,11 +29,15 @@ function selectPaxEntry(etaData) {
 }
 
 /* 关门提示：真机在车门（及幕门/闸门）即将关闭、播放「请勿靠近车门」广播的几秒内，
-   才暂停宣传画面并显示该提示。这里利用接口的开出时间（精确到秒）在开出前几秒触发。
+   才暂停宣传画面并显示该提示。
+   注意：官方接口的 time 字段实为「当前时间 + ttnt 分钟」，并非精确到秒的开出时刻，
+   实际精度只有 1 分钟。因此这里只能估算：记录某班车的 ttnt 首次变为 0 的时刻 t0，
+   假设其约在 t0 + DEPART_AFTER_ZERO_MS 开出，并在开出前 LEAD_MS 内显示提示。
    手动选择的特别信息优先。 */
 const AUTO_STANDBACK_ID = "STANDBACK_TRAIN";
-const AUTO_STANDBACK_LEAD_MS = 6000;   // 开出前多少毫秒开始显示
-let autoStandbackUntil = 0;
+const AUTO_STANDBACK_LEAD_MS = 6000;      // 开出前多少毫秒开始显示
+const DEPART_AFTER_ZERO_MS = 55000;       // 估计：ttnt 变为 0 后约多久开出
+let zeroTrack = { key: null, since: 0 };
 
 function getActiveAdhoc(etaData) {
     if (SETTINGS.adhoc != "NONE") return SETTINGS.adhoc;
@@ -41,14 +45,18 @@ function getActiveAdhoc(etaData) {
 
     const now = Date.now();
     const first = etaData?.[0];
-    const depart = first && !first.isLRT && first.absTime instanceof Date ? first.absTime.getTime() : NaN;
-    if (!Number.isNaN(depart)) {
-        const remaining = depart - now;
-        if (remaining <= AUTO_STANDBACK_LEAD_MS && remaining > -500) {
-            autoStandbackUntil = depart; // 到开出时刻为止，即使数据随后刷新也不再延长
-        }
+    if (!first || first.isLRT || first.ttnt !== 0) {
+        zeroTrack = { key: null, since: 0 };
+        return "NONE";
     }
-    return now < autoStandbackUntil ? AUTO_STANDBACK_ID : "NONE";
+
+    const key = `${first.route?.initials}|${first.dest}|${first.plat}`;
+    if (zeroTrack.key !== key) {
+        zeroTrack = { key, since: now };
+    }
+
+    const departAt = zeroTrack.since + DEPART_AFTER_ZERO_MS;
+    return (now >= departAt - AUTO_STANDBACK_LEAD_MS && now <= departAt) ? AUTO_STANDBACK_ID : "NONE";
 }
 
 function cycle() {
