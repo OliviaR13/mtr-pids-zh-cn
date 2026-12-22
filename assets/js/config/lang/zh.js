@@ -54,6 +54,8 @@ const LANG = {
                     MIND_GAP: "请小心月台空隙",
                     WAIT_YELLOW_LINE: "请在黄线后面等候",
                     WET_FLOOR: "请小心月台湿滑",
+                    ARRIVING: "列车即将到达",
+                    TERMINATING: "本班列车终点站（取首班车目的地）",
                     HUH_TML: "旧红磡站屯马线换乘显示",
                     WELCOME_MTR: "欢迎乘搭港铁",
                     PAX_LOAD: "车厢拥挤度",

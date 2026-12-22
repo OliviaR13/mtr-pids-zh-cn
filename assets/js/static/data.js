@@ -181,6 +181,17 @@ let promotionData = {
             queryString: '?zh=請小心月台濕滑&en=Please beware of the wet floor'
         },
         {
+            id: "ARRIVING",
+            framesrc: './promo/custom_msg.html',
+            queryString: '?zh=列車即將到達&en='
+        },
+        {
+            id: "TERMINATING",
+            framesrc: './promo/custom_msg.html',
+            queryString: '',
+            dynamic: 'terminating'
+        },
+        {
             id: "HUH_TML",
             framesrc: './promo/HUH_TML.html',
             queryString: ''

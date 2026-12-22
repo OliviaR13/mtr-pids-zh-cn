@@ -28,6 +28,18 @@ function selectPaxEntry(etaData) {
     return validPaxEntries[0];
 }
 
+/* 带 dynamic 的提示按首班车资料生成文字（目前仅「本班列车将以…为终点站」） */
+function resolveDynamicPromo(promo, etaData) {
+    if (promo?.dynamic !== 'terminating') return promo;
+    const [zh, en] = String(etaData?.[0]?.dest ?? '').split('|');
+    if (!zh) return promo;
+    const q = new URLSearchParams({
+        zh: `本班列車將以${zh}為終點站`,
+        en: `This train will stop service at ${en ?? zh}`
+    });
+    return { ...promo, queryString: `?${q.toString()}` };
+}
+
 function cycle() {
     const isPaxNt4 = SETTINGS.displayMode == DisplayMode.PAX_NT4;
 
@@ -109,7 +121,7 @@ function draw(etaData, cycleLanguage, onCycle, setArrivalVisibility, setFeatured
     }
 
     if (SETTINGS.adhoc != "NONE") {
-        nextPromoCycle = promotionData.special.filter(e => e.id == SETTINGS.adhoc)[0];
+        nextPromoCycle = resolveDynamicPromo(promotionData.special.filter(e => e.id == SETTINGS.adhoc)[0], etaData);
     } else if (isPaxNt4) {
         nextPromoCycle = getPaxLoadPromo();
     }

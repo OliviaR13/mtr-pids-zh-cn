@@ -30,8 +30,8 @@ function processData() {
         setTimeout(processData, langSwitchTick * 1000)
     }
 
-    document.querySelector('.header-zh').textContent = data.zh;
-    document.querySelector('.header-en').textContent = data.en;
+    document.querySelector('.header-zh').textContent = data.zh ?? '';
+    document.querySelector('.header-en').textContent = data.en ?? '';
     fitToViewport();
 }
 
