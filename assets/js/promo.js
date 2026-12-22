@@ -36,7 +36,7 @@ function selectPaxEntry(etaData) {
    手动选择的特别信息优先。 */
 const AUTO_STANDBACK_ID = "STANDBACK_TRAIN";
 const AUTO_STANDBACK_LEAD_MS = 6000;      // 开出前多少毫秒开始显示
-const DEPART_AFTER_ZERO_MS = 55000;       // 估计：ttnt 变为 0 后约多久开出
+const DEPART_AFTER_ZERO_MS = 40000;       // 估计：ttnt 变为 0 后约多久开出
 let zeroTrack = { key: null, since: 0 };
 
 function getActiveAdhoc(etaData) {
